@@ -25,14 +25,23 @@ import { createDemoData } from "./demo";
 import type {
   AsignacionPartida,
   DetallePeriodo,
+  EditarHeladoInput,
+  EditarVentaInput,
   Evento,
   Helado,
+  OpcionesEdicionHelado,
   Partida,
   Periodo,
   ResultadoAgregarPartida,
   ResultadoVenta,
   Venta,
 } from "@/types";
+import {
+  anularVentaEnEstado,
+  editarHeladoEnEstado,
+  editarVentaEnEstado,
+  reiniciarPartidaEnEstado,
+} from "./mutations";
 
 const COLECCIONES = {
   helados: "helados",
@@ -82,6 +91,14 @@ interface AppStoreContextValue extends EstadoApp {
   ) => Promise<ResultadoAgregarPartida>;
   vender: (heladoId: string, cantidad: number) => Promise<ResultadoVenta>;
   cerrarPeriodo: (scope: "global" | string) => Promise<Periodo>;
+  reiniciarPartida: (heladoId: string, partidaId: string) => Promise<void>;
+  actualizarHelado: (
+    heladoId: string,
+    input: EditarHeladoInput,
+    opciones: OpcionesEdicionHelado
+  ) => Promise<void>;
+  editarVenta: (ventaId: string, input: EditarVentaInput) => Promise<void>;
+  anularVenta: (ventaId: string) => Promise<void>;
   importarSesion: () => Promise<void>;
   descartarImportacion: () => void;
   recargar: () => Promise<void>;
@@ -258,6 +275,120 @@ function calcularPeriodo(
   };
 }
 
+async function leerEstadoNube(uid: string): Promise<EstadoApp> {
+  if (!db) throw new Error("Firestore no está disponible.");
+  const [heladosSnap, partidasSnap, ventasSnap, eventosSnap, periodosSnap] =
+    await Promise.all([
+      getDocs(
+        query(collection(db, COLECCIONES.helados), where("ownerId", "==", uid))
+      ),
+      getDocs(
+        query(collection(db, COLECCIONES.partidas), where("ownerId", "==", uid))
+      ),
+      getDocs(
+        query(collection(db, COLECCIONES.ventas), where("ownerId", "==", uid))
+      ),
+      getDocs(
+        query(collection(db, COLECCIONES.eventos), where("ownerId", "==", uid))
+      ),
+      getDocs(
+        query(collection(db, COLECCIONES.periodos), where("ownerId", "==", uid))
+      ),
+    ]);
+
+  const helados = heladosSnap.docs.map((d) => ({
+    id: d.id,
+    ...(d.data() as Omit<Helado, "id">),
+  }));
+  const partidas = partidasSnap.docs.map((d) => ({
+    id: d.id,
+    ...(d.data() as Omit<Partida, "id">),
+  }));
+  const ventas = ventasSnap.docs.map((d) => ({
+    id: d.id,
+    ...(d.data() as Omit<Venta, "id">),
+  }));
+  const eventos = eventosSnap.docs.map((d) => ({
+    id: d.id,
+    ...(d.data() as Omit<Evento, "id">),
+  }));
+  const periodos = periodosSnap.docs.map((d) => ({
+    id: d.id,
+    ...(d.data() as Omit<Periodo, "id">),
+  }));
+
+  helados.sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
+  ventas.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  eventos.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  periodos.sort((a, b) => b.fechaCierre.localeCompare(a.fechaCierre));
+
+  return { helados, partidas, ventas, eventos, periodos };
+}
+
+/**
+ * Guarda en Firestore la diferencia entre dos estados. Se usa un batch por
+ * bloques para no superar el límite de operaciones por commit.
+ */
+async function guardarCambiosNube(
+  uid: string,
+  base: EstadoApp,
+  nuevo: EstadoApp
+): Promise<void> {
+  if (!db) throw new Error("Firestore no está disponible.");
+  let batch = writeBatch(db);
+  let operaciones = 0;
+
+  const commitSiHaceFalta = async () => {
+    if (operaciones >= 400) {
+      await batch.commit();
+      batch = writeBatch(db!);
+      operaciones = 0;
+    }
+  };
+
+  const firma = (documento: { id: string; esDemo?: boolean }) =>
+    JSON.stringify(limpiarParaFirestore(documento, uid));
+
+  const sincronizar = async <T extends { id: string; esDemo?: boolean }>(
+    coleccion: string,
+    antes: T[],
+    despues: T[]
+  ) => {
+    const antesMap = new Map(antes.map((d) => [d.id, d]));
+    const despuesMap = new Map(despues.map((d) => [d.id, d]));
+
+    for (const documento of despues) {
+      const previo = antesMap.get(documento.id);
+      if (!previo || firma(previo) !== firma(documento)) {
+        batch.set(
+          doc(db!, coleccion, documento.id),
+          limpiarParaFirestore(documento, uid)
+        );
+        operaciones += 1;
+        await commitSiHaceFalta();
+      }
+    }
+
+    for (const documento of antes) {
+      if (!despuesMap.has(documento.id)) {
+        batch.delete(doc(db!, coleccion, documento.id));
+        operaciones += 1;
+        await commitSiHaceFalta();
+      }
+    }
+  };
+
+  await sincronizar(COLECCIONES.helados, base.helados, nuevo.helados);
+  await sincronizar(COLECCIONES.partidas, base.partidas, nuevo.partidas);
+  await sincronizar(COLECCIONES.ventas, base.ventas, nuevo.ventas);
+  await sincronizar(COLECCIONES.eventos, base.eventos, nuevo.eventos);
+  await sincronizar(COLECCIONES.periodos, base.periodos, nuevo.periodos);
+
+  if (operaciones > 0) {
+    await batch.commit();
+  }
+}
+
 export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading, isVerified } = useAuth();
 
@@ -296,50 +427,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
           ? estadoRef.current
           : null;
 
-      const [heladosSnap, partidasSnap, ventasSnap, eventosSnap, periodosSnap] =
-        await Promise.all([
-          getDocs(
-            query(collection(db, COLECCIONES.helados), where("ownerId", "==", uid))
-          ),
-          getDocs(
-            query(collection(db, COLECCIONES.partidas), where("ownerId", "==", uid))
-          ),
-          getDocs(
-            query(collection(db, COLECCIONES.ventas), where("ownerId", "==", uid))
-          ),
-          getDocs(
-            query(collection(db, COLECCIONES.eventos), where("ownerId", "==", uid))
-          ),
-          getDocs(
-            query(collection(db, COLECCIONES.periodos), where("ownerId", "==", uid))
-          ),
-        ]);
-
-      const helados = heladosSnap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<Helado, "id">),
-      }));
-      const partidas = partidasSnap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<Partida, "id">),
-      }));
-      const ventas = ventasSnap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<Venta, "id">),
-      }));
-      const eventos = eventosSnap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<Evento, "id">),
-      }));
-      const periodos = periodosSnap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<Periodo, "id">),
-      }));
-
-      helados.sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
-      ventas.sort((a, b) => b.fecha.localeCompare(a.fecha));
-      eventos.sort((a, b) => b.fecha.localeCompare(a.fecha));
-      periodos.sort((a, b) => b.fechaCierre.localeCompare(a.fechaCierre));
+      const cargado = await leerEstadoNube(uid);
 
       if (snapshotGuest) {
         setPendingImport(snapshotGuest);
@@ -348,7 +436,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       modeRef.current = "cloud";
       guestLoadedRef.current = false;
       setMode("cloud");
-      setEstado({ helados, partidas, ventas, eventos, periodos });
+      setEstado(cargado);
       setLoading(false);
     },
     []
@@ -787,7 +875,9 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       const ahora = new Date().toISOString();
       const ventasActuales = estadoRef.current.ventas.filter(
         (v) =>
-          !v.periodoId && (scope === "global" || v.heladoId === scope)
+          !v.periodoId &&
+          !v.anulada &&
+          (scope === "global" || v.heladoId === scope)
       );
 
       if (ventasActuales.length === 0) {
@@ -889,6 +979,121 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     [cargarNube, marcarDirty, obtenerContextoNube, user, isVerified]
   );
 
+  const reiniciarPartida = useCallback(
+    async (heladoId: string, partidaId: string) => {
+      const ahora = new Date().toISOString();
+      const esCloud = modeRef.current === "cloud" && isVerified;
+
+      if (esCloud && db && user) {
+        const { uid } = obtenerContextoNube();
+        const base = await leerEstadoNube(uid);
+        const nuevo = reiniciarPartidaEnEstado(
+          base,
+          heladoId,
+          partidaId,
+          ahora
+        );
+        await guardarCambiosNube(uid, base, nuevo);
+        await cargarNube(uid, true);
+        return;
+      }
+
+      const nuevo = reiniciarPartidaEnEstado(
+        estadoRef.current,
+        heladoId,
+        partidaId,
+        ahora
+      );
+      setEstado(nuevo);
+      marcarDirty();
+    },
+    [cargarNube, marcarDirty, obtenerContextoNube, user, isVerified]
+  );
+
+  const actualizarHelado = useCallback(
+    async (
+      heladoId: string,
+      input: EditarHeladoInput,
+      opciones: OpcionesEdicionHelado
+    ) => {
+      const ahora = new Date().toISOString();
+      const esCloud = modeRef.current === "cloud" && isVerified;
+
+      if (esCloud && db && user) {
+        const { uid } = obtenerContextoNube();
+        const base = await leerEstadoNube(uid);
+        const nuevo = editarHeladoEnEstado(
+          base,
+          heladoId,
+          input,
+          opciones,
+          ahora
+        );
+        await guardarCambiosNube(uid, base, nuevo);
+        await cargarNube(uid, true);
+        return;
+      }
+
+      const nuevo = editarHeladoEnEstado(
+        estadoRef.current,
+        heladoId,
+        input,
+        opciones,
+        ahora
+      );
+      setEstado(nuevo);
+      marcarDirty();
+    },
+    [cargarNube, marcarDirty, obtenerContextoNube, user, isVerified]
+  );
+
+  const editarVenta = useCallback(
+    async (ventaId: string, input: EditarVentaInput) => {
+      const ahora = new Date().toISOString();
+      const esCloud = modeRef.current === "cloud" && isVerified;
+
+      if (esCloud && db && user) {
+        const { uid } = obtenerContextoNube();
+        const base = await leerEstadoNube(uid);
+        const nuevo = editarVentaEnEstado(base, ventaId, input, ahora);
+        await guardarCambiosNube(uid, base, nuevo);
+        await cargarNube(uid, true);
+        return;
+      }
+
+      const nuevo = editarVentaEnEstado(
+        estadoRef.current,
+        ventaId,
+        input,
+        ahora
+      );
+      setEstado(nuevo);
+      marcarDirty();
+    },
+    [cargarNube, marcarDirty, obtenerContextoNube, user, isVerified]
+  );
+
+  const anularVenta = useCallback(
+    async (ventaId: string) => {
+      const ahora = new Date().toISOString();
+      const esCloud = modeRef.current === "cloud" && isVerified;
+
+      if (esCloud && db && user) {
+        const { uid } = obtenerContextoNube();
+        const base = await leerEstadoNube(uid);
+        const nuevo = anularVentaEnEstado(base, ventaId, ahora);
+        await guardarCambiosNube(uid, base, nuevo);
+        await cargarNube(uid, true);
+        return;
+      }
+
+      const nuevo = anularVentaEnEstado(estadoRef.current, ventaId, ahora);
+      setEstado(nuevo);
+      marcarDirty();
+    },
+    [cargarNube, marcarDirty, obtenerContextoNube, user, isVerified]
+  );
+
   const importarSesion = useCallback(async () => {
     if (!pendingImport) return;
     const { uid } = obtenerContextoNube();
@@ -955,6 +1160,10 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       agregarPartida,
       vender,
       cerrarPeriodo,
+      reiniciarPartida,
+      actualizarHelado,
+      editarVenta,
+      anularVenta,
       importarSesion,
       descartarImportacion,
       recargar,
@@ -969,6 +1178,10 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       agregarPartida,
       vender,
       cerrarPeriodo,
+      reiniciarPartida,
+      actualizarHelado,
+      editarVenta,
+      anularVenta,
       importarSesion,
       descartarImportacion,
       recargar,

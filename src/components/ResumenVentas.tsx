@@ -7,13 +7,19 @@ import {
   CalendarRange,
   Coins,
   History,
-  PackageCheck,
   Receipt,
   RotateCcw,
   ShoppingBasket,
   TrendingUp,
 } from "lucide-react";
-import type { Evento, Helado, Partida, Periodo, Venta } from "@/types";
+import type {
+  EditarVentaInput,
+  Evento,
+  Helado,
+  Partida,
+  Periodo,
+  Venta,
+} from "@/types";
 import { totalesDeVentas, totalesPorHelado } from "@/lib/analytics";
 import {
   dentroDeRango,
@@ -37,6 +43,7 @@ import { RankingVentas, type FilaRanking } from "./resumen/RankingVentas";
 import { DetalleVentas } from "./resumen/DetalleVentas";
 import { PartidasPanel } from "./resumen/PartidasPanel";
 import { HistorialPanel } from "./resumen/HistorialPanel";
+import { ReiniciarPartidaModal } from "./resumen/ReiniciarPartidaModal";
 
 interface ResumenVentasProps {
   helados: Helado[];
@@ -45,15 +52,13 @@ interface ResumenVentasProps {
   eventos: Evento[];
   periodos: Periodo[];
   onCerrarPeriodo: (scope: "global" | string) => Promise<Periodo>;
+  onReiniciarPartida: (heladoId: string, partidaId: string) => Promise<void>;
+  onEditarVenta: (ventaId: string, input: EditarVentaInput) => Promise<void>;
+  onAnularVenta: (ventaId: string) => Promise<void>;
   onAviso: (mensaje: string, tipo?: ToastTipo) => void;
 }
 
 const PALETA_FALLBACK = ["#f43f5e", "#06b6d4", "#f59e0b", "#a855f7", "#22c55e"];
-
-type Confirmacion =
-  | { tipo: "global" }
-  | { tipo: "helado"; helado: Helado }
-  | null;
 
 export function ResumenVentas({
   helados,
@@ -62,10 +67,14 @@ export function ResumenVentas({
   eventos,
   periodos,
   onCerrarPeriodo,
+  onReiniciarPartida,
+  onEditarVenta,
+  onAnularVenta,
   onAviso,
 }: ResumenVentasProps) {
   const [periodo, setPeriodo] = useState<PeriodoCalendario>("dia");
-  const [confirmacion, setConfirmacion] = useState<Confirmacion>(null);
+  const [confirmacionGlobal, setConfirmacionGlobal] = useState(false);
+  const [reinicioHelado, setReinicioHelado] = useState<Helado | null>(null);
   const ahora = useNow();
 
   const mapaHelados = useMemo(
@@ -141,21 +150,13 @@ export function ResumenVentas({
   const margen = total.facturacion > 0 ? (total.ganancia / total.facturacion) * 100 : 0;
 
   const ventasSinArchivar = useMemo(
-    () => ventas.filter((v) => !v.periodoId),
+    () => ventas.filter((v) => !v.periodoId && !v.anulada),
     [ventas]
   );
   const totalesSinArchivar = useMemo(
     () => totalesDeVentas(ventasSinArchivar),
     [ventasSinArchivar]
   );
-
-  const ventasPorHeladoVigentes = useMemo(() => {
-    const mapa = new Map<string, number>();
-    ventasSinArchivar.forEach((v) => {
-      mapa.set(v.heladoId, (mapa.get(v.heladoId) ?? 0) + v.cantidad);
-    });
-    return mapa;
-  }, [ventasSinArchivar]);
 
   async function ejecutarCierre(scope: "global" | string) {
     const cerrado = await onCerrarPeriodo(scope);
@@ -167,8 +168,12 @@ export function ResumenVentas({
     );
   }
 
-  const confirmacionHelado =
-    confirmacion?.tipo === "helado" ? confirmacion.helado : null;
+  async function ejecutarReinicio(partidaId: string) {
+    if (!reinicioHelado) return;
+    const helado = reinicioHelado;
+    await onReiniciarPartida(helado.id, partidaId);
+    onAviso(`Partida de ${helado.nombre} reiniciada.`, "success");
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -285,8 +290,13 @@ export function ResumenVentas({
             totalUnidades={total.unidades}
           />
 
-          {/* Detalle de ventas */}
-          <DetalleVentas ventas={ventasPeriodo} helados={helados} />
+          {/* Historial de ventas editable */}
+          <DetalleVentas
+            ventas={ventas}
+            helados={helados}
+            onEditarVenta={onEditarVenta}
+            onAnularVenta={onAnularVenta}
+          />
 
           {/* Partidas */}
           <PartidasPanel helados={helados} partidas={partidas} ventas={ventas} />
@@ -358,7 +368,7 @@ export function ResumenVentas({
                 </div>
 
                 <button
-                  onClick={() => setConfirmacion({ tipo: "global" })}
+                  onClick={() => setConfirmacionGlobal(true)}
                   disabled={ventasSinArchivar.length === 0}
                   className="mt-3 w-full rounded-xl bg-rose-600 hover:bg-rose-700 px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-600/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
@@ -368,15 +378,22 @@ export function ResumenVentas({
 
               <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-2">
-                  <PackageCheck className="w-4 h-4 text-cyan-500" />
-                  Reiniciar un contador
+                  <RotateCcw className="w-4 h-4 text-rose-500" />
+                  Reiniciar una partida
                 </div>
+                <p className="text-[11px] text-zinc-500 leading-snug mb-2">
+                  Devuelve una partida a su stock inicial y ajusta las ventas,
+                  estadísticas y períodos afectados. No borra ventas: las que
+                  queden sin unidades pasan a estar anuladas.
+                </p>
                 <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
                   {helados.length === 0 && (
                     <EstadoVacio>Todavía no hay helados.</EstadoVacio>
                   )}
                   {helados.map((h) => {
-                    const vigentes = ventasPorHeladoVigentes.get(h.id) ?? 0;
+                    const partidasHelado = partidas.filter(
+                      (p) => p.heladoId === h.id
+                    );
                     return (
                       <div
                         key={h.id}
@@ -388,17 +405,16 @@ export function ResumenVentas({
                             {h.nombre}
                           </div>
                           <div className="text-[10px] text-zinc-400">
-                            Contador: {h.ventasTotales} u. · {vigentes} sin archivar
+                            {partidasHelado.length} partida(s) · {h.stockActual} u.
+                            en stock
                           </div>
                         </div>
                         <button
-                          onClick={() =>
-                            setConfirmacion({ tipo: "helado", helado: h })
-                          }
-                          disabled={vigentes === 0}
+                          onClick={() => setReinicioHelado(h)}
+                          disabled={partidasHelado.length === 0}
                           className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-2 py-1 text-[10px] font-bold text-zinc-500 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/20 disabled:opacity-40 disabled:cursor-not-allowed transition"
                         >
-                          Reiniciar
+                          Elegir partida
                         </button>
                       </div>
                     );
@@ -411,51 +427,45 @@ export function ResumenVentas({
               El cierre archiva las ventas del período en un registro histórico:
               podés consultarlas en «Períodos cerrados» y siguen contando para la
               reinversión total acumulada. El stock y las partidas no se modifican.
+              El reinicio de partida, en cambio, sí ajusta stock, ventas y
+              estadísticas de la partida elegida.
             </p>
           </div>
         </>
       )}
 
       <ConfirmDialog
-        open={confirmacion !== null}
-        onClose={() => setConfirmacion(null)}
-        onConfirm={() =>
-          ejecutarCierre(
-            confirmacion?.tipo === "helado"
-              ? confirmacion.helado.id
-              : "global"
-          )
-        }
-        title={
-          confirmacionHelado
-            ? `Reiniciar contador de ${confirmacionHelado.nombre}`
-            : "Cerrar período general"
-        }
+        open={confirmacionGlobal}
+        onClose={() => setConfirmacionGlobal(false)}
+        onConfirm={() => ejecutarCierre("global")}
+        title="Cerrar período general"
         danger
-        confirmLabel={confirmacionHelado ? "Reiniciar contador" : "Cerrar período"}
-        palabraConfirmacion={confirmacion?.tipo === "global" ? "REINICIAR" : undefined}
+        confirmLabel="Cerrar período"
+        palabraConfirmacion="REINICIAR"
         description={
-          confirmacionHelado ? (
-            <>
-              Se archivarán las ventas actuales de{" "}
-              <strong>{confirmacionHelado.nombre}</strong> y su contador volverá a
-              cero. El stock de sus partidas no se modifica. Podés consultar lo
-              archivado en el historial de períodos.
-            </>
-          ) : (
-            <>
-              Se archivarán <strong>{totalesSinArchivar.ventas} ventas</strong> (
-              {numero(totalesSinArchivar.unidades)} unidades ·{" "}
-              {moneda(totalesSinArchivar.facturacion)}) en un período histórico y
-              todos los contadores volverán a cero.
-              <span className="block mt-2 font-semibold text-rose-600 dark:text-rose-400">
-                No se borra ningún dato ni el stock: solo se archiva y se reinician
-                los contadores del período.
-              </span>
-            </>
-          )
+          <>
+            Se archivarán <strong>{totalesSinArchivar.ventas} ventas</strong> (
+            {numero(totalesSinArchivar.unidades)} unidades ·{" "}
+            {moneda(totalesSinArchivar.facturacion)}) en un período histórico y
+            todos los contadores volverán a cero.
+            <span className="block mt-2 font-semibold text-rose-600 dark:text-rose-400">
+              No se borra ningún dato ni el stock: solo se archiva y se reinician
+              los contadores del período.
+            </span>
+          </>
         }
       />
+
+      {reinicioHelado && (
+        <ReiniciarPartidaModal
+          key={reinicioHelado.id}
+          helado={reinicioHelado}
+          partidas={partidas}
+          ventas={ventas}
+          onClose={() => setReinicioHelado(null)}
+          onConfirmar={ejecutarReinicio}
+        />
+      )}
     </div>
   );
 }

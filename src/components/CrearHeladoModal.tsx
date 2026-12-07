@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Sparkles } from "lucide-react";
+import { History, Plus, Save, Sparkles } from "lucide-react";
+import type {
+  EditarHeladoInput,
+  Helado,
+  OpcionesEdicionHelado,
+  Partida,
+} from "@/types";
 import type { CrearHeladoInput } from "@/lib/app-store";
 import { moneda } from "@/lib/format";
 import { PaletaPreview } from "./PaletaPreview";
@@ -10,8 +16,18 @@ import { Boton, Modal } from "./ui";
 interface CrearHeladoModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onGuardar: (input: CrearHeladoInput) => Promise<void>;
   modo: "guest" | "cloud";
+  /** Si se indica, el modal entra en modo edición. */
+  helado?: Helado;
+  /** Partida en curso del helado editado. */
+  partidaActual?: Partida;
+  /** Cantidad de ventas del helado (para preguntar por el historial). */
+  ventasExistentes?: number;
+  onGuardar?: (input: CrearHeladoInput) => Promise<void>;
+  onEditar?: (
+    input: EditarHeladoInput,
+    opciones: OpcionesEdicionHelado
+  ) => Promise<void>;
 }
 
 const PALETA_COLORES = [
@@ -35,23 +51,39 @@ export function CrearHeladoModal({
   isOpen,
   onClose,
   onGuardar,
+  onEditar,
   modo,
+  helado,
+  partidaActual,
+  ventasExistentes = 0,
 }: CrearHeladoModalProps) {
-  const [nombre, setNombre] = useState("");
-  const [tipoBase, setTipoBase] = useState<"agua" | "crema">("agua");
-  const [colores, setColores] = useState<string[]>(["#22c55e"]);
-  const [icono, setIcono] = useState("🍏");
-  const [precioCosto, setPrecioCosto] = useState(350);
-  const [precioVenta, setPrecioVenta] = useState(900);
-  const [cantidadInicial, setCantidadInicial] = useState(50);
-  const [umbralAlerta, setUmbralAlerta] = useState(10);
+  const esEdicion = Boolean(helado);
+
+  const [nombre, setNombre] = useState(helado?.nombre ?? "");
+  const [tipoBase, setTipoBase] = useState<"agua" | "crema">(
+    helado?.tipoBase ?? "agua"
+  );
+  const [colores, setColores] = useState<string[]>(
+    helado?.colores ?? ["#22c55e"]
+  );
+  const [icono, setIcono] = useState(helado?.icono ?? "🍏");
+  const [precioCosto, setPrecioCosto] = useState(helado?.precioCosto ?? 350);
+  const [precioVenta, setPrecioVenta] = useState(helado?.precioVenta ?? 900);
+  const [cantidadInicial, setCantidadInicial] = useState(
+    partidaActual?.cantidadInicial ?? 50
+  );
+  const [umbralAlerta, setUmbralAlerta] = useState(helado?.umbralAlerta ?? 10);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmandoPrecio, setConfirmandoPrecio] = useState(false);
 
+  const vendidasPartida = partidaActual?.cantidadVendida ?? 0;
+  const minimoPartida = Math.max(1, vendidasPartida);
   const gananciaUnitaria = precioVenta - precioCosto;
   const margenPorcentaje =
     precioCosto > 0 ? Math.round((gananciaUnitaria / precioCosto) * 100) : 0;
   const gananciaLote = gananciaUnitaria * cantidadInicial;
+  const cambioPrecio = Boolean(helado && precioVenta !== helado.precioVenta);
 
   function toggleColor(hex: string) {
     if (colores.includes(hex)) {
@@ -61,21 +93,66 @@ export function CrearHeladoModal({
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!nombre.trim()) {
-      setError("Poné un nombre al helado.");
-      return;
-    }
+  function validar(): string | null {
+    if (!nombre.trim()) return "Poné un nombre al helado.";
     if (precioVenta < precioCosto) {
-      setError("El precio de venta no puede ser menor al costo.");
-      return;
+      return "El precio de venta no puede ser menor al costo.";
     }
     if (cantidadInicial < 1) {
-      setError("La partida inicial debe tener al menos 1 unidad.");
+      return "La partida debe tener al menos 1 unidad.";
+    }
+    if (esEdicion && cantidadInicial < vendidasPartida) {
+      return `Esta partida ya vendió ${vendidasPartida} unidades; no podés dejarla en ${cantidadInicial}.`;
+    }
+    return null;
+  }
+
+  async function guardarEdicion(recalcularHistorial: boolean) {
+    if (!onEditar) return;
+    setGuardando(true);
+    setError(null);
+    try {
+      await onEditar(
+        {
+          nombre: nombre.trim(),
+          tipoBase,
+          colores,
+          icono,
+          precioCosto: Number(precioCosto),
+          precioVenta: Number(precioVenta),
+          umbralAlerta: Number(umbralAlerta),
+          cantidadPartidaActual: Number(cantidadInicial),
+        },
+        { recalcularHistorial }
+      );
+      onClose();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo guardar el helado."
+      );
+      setGuardando(false);
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const problema = validar();
+    if (problema) {
+      setError(problema);
       return;
     }
 
+    if (esEdicion) {
+      if (cambioPrecio && ventasExistentes > 0 && !confirmandoPrecio) {
+        setError(null);
+        setConfirmandoPrecio(true);
+        return;
+      }
+      await guardarEdicion(false);
+      return;
+    }
+
+    if (!onGuardar) return;
     setGuardando(true);
     setError(null);
     try {
@@ -102,11 +179,19 @@ export function CrearHeladoModal({
     <Modal
       open={isOpen}
       onClose={onClose}
-      title="Nuevo helado de palito"
-      subtitle="Definí el sabor, los precios y la primera partida."
+      title={esEdicion ? "Editar helado" : "Nuevo helado de palito"}
+      subtitle={
+        esEdicion
+          ? "Actualizá los datos, los precios y la partida en curso."
+          : "Definí el sabor, los precios y la primera partida."
+      }
       icon={
         <span className="p-2.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 text-rose-500">
-          <Sparkles className="w-5 h-5" />
+          {esEdicion ? (
+            <Save className="w-5 h-5" />
+          ) : (
+            <Sparkles className="w-5 h-5" />
+          )}
         </span>
       }
       size="2xl"
@@ -262,16 +347,25 @@ export function CrearHeladoModal({
           </div>
           <div>
             <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
-              Unidades de la 1.ª partida
+              {esEdicion
+                ? `Unidades de la partida en curso${
+                    partidaActual ? ` (${partidaActual.cantidadRemanente} en stock)` : ""
+                  }`
+                : "Unidades de la 1.ª partida"}
             </label>
             <input
               type="number"
-              min={1}
+              min={minimoPartida}
               required
               value={cantidadInicial}
               onChange={(e) => setCantidadInicial(Number(e.target.value))}
               className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-semibold"
             />
+            {esEdicion && vendidasPartida > 0 && (
+              <p className="text-[10px] text-zinc-400 mt-1">
+                Ya vendió {vendidasPartida} u. como mínimo.
+              </p>
+            )}
           </div>
           <div>
             <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
@@ -312,9 +406,57 @@ export function CrearHeladoModal({
 
         {modo === "guest" && (
           <p className="text-[11px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-xl px-3 py-2">
-            Estás como invitado: este helado se guarda en memoria. Iniciá sesión
-            para conservarlo.
+            Estás como invitado: los cambios se guardan en memoria. Iniciá sesión
+            para conservarlos.
           </p>
+        )}
+
+        {confirmandoPrecio && (
+          <div className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/20 p-4 space-y-3">
+            <div className="flex items-start gap-2.5">
+              <History className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="text-xs text-amber-800 dark:text-amber-200 leading-snug">
+                Cambiaste el precio de venta y este helado ya tiene{" "}
+                <strong>
+                  {ventasExistentes} {ventasExistentes === 1 ? "venta" : "ventas"}
+                </strong>
+                . ¿Qué hacemos con las ventas ya registradas, incluidas las
+                archivadas?
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Boton
+                type="button"
+                variante="secondary"
+                onClick={() => guardarEdicion(false)}
+                disabled={guardando}
+              >
+                Conservar historial
+              </Boton>
+              <Boton
+                type="button"
+                variante="danger"
+                onClick={() => guardarEdicion(true)}
+                disabled={guardando}
+                cargando={guardando}
+              >
+                Recalcular historial
+              </Boton>
+            </div>
+            <p className="text-[10px] text-amber-700 dark:text-amber-300 leading-snug">
+              Conservar deja las ventas viejas a su precio original. Recalcular
+              actualiza todas las ventas y períodos cerrados al nuevo precio y las
+              marca como modificadas.
+            </p>
+            <button
+              type="button"
+              onClick={() => setConfirmandoPrecio(false)}
+              disabled={guardando}
+              className="text-[11px] font-bold text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+            >
+              Volver a editar
+            </button>
+          </div>
         )}
 
         {error && (
@@ -323,15 +465,26 @@ export function CrearHeladoModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 pt-2">
-          <Boton type="button" variante="secondary" onClick={onClose} disabled={guardando}>
-            Cancelar
-          </Boton>
-          <Boton type="submit" cargando={guardando}>
-            <Plus className="w-4 h-4" />
-            Crear helado
-          </Boton>
-        </div>
+        {!confirmandoPrecio && (
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Boton type="button" variante="secondary" onClick={onClose} disabled={guardando}>
+              Cancelar
+            </Boton>
+            <Boton type="submit" cargando={guardando}>
+              {esEdicion ? (
+                <>
+                  <Save className="w-4 h-4" />
+                  Guardar cambios
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" />
+                  Crear helado
+                </>
+              )}
+            </Boton>
+          </div>
+        )}
       </form>
     </Modal>
   );

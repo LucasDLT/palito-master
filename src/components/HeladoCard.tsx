@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Minus,
   PackagePlus,
+  Pencil,
   Plus,
   ShoppingCart,
   TrendingUp,
@@ -19,6 +20,7 @@ interface HeladoCardProps {
   partidas: Partida[];
   onVender: (heladoId: string, cantidad: number) => Promise<ResultadoVenta>;
   onAbrirPartida: (helado: Helado) => void;
+  onEditar: (helado: Helado) => void;
 }
 
 export function HeladoCard({
@@ -26,6 +28,7 @@ export function HeladoCard({
   partidas,
   onVender,
   onAbrirPartida,
+  onEditar,
 }: HeladoCardProps) {
   const [cantidad, setCantidad] = useState(1);
   const [vendiendo, setVendiendo] = useState(false);
@@ -130,6 +133,15 @@ export function HeladoCard({
               <span>Margen: {moneda(gananciaUnitaria)} / u.</span>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => onEditar(helado)}
+            aria-label={`Editar ${helado.nombre}`}
+            title="Editar helado"
+            className="shrink-0 p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+          >
+            <Pencil className="w-4 h-4" />
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-2 mt-4 bg-zinc-50 dark:bg-zinc-800/40 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-800 text-xs">

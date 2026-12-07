@@ -38,6 +38,7 @@ export function ReinversionCard({
   const statsPorPartida = useMemo(() => {
     const mapa = new Map<string, StatsPartida>();
     ventas.forEach((v) => {
+      if (v.anulada) return;
       v.asignaciones.forEach((a) => {
         const actual = mapa.get(a.partidaId) ?? {
           unidades: 0,
@@ -73,9 +74,10 @@ export function ReinversionCard({
     partidasHelado.find((p) => p.id === partidaSel) ?? partidaActiva;
 
   const totalInversion = partidas.reduce((acc, p) => acc + p.costoTotal, 0);
-  const totalIngreso = ventas.reduce((acc, v) => acc + v.total, 0);
-  const totalGanancia = ventas.reduce((acc, v) => acc + v.ganancia, 0);
-  const totalUnidades = ventas.reduce((acc, v) => acc + v.cantidad, 0);
+  const ventasValidas = ventas.filter((v) => !v.anulada);
+  const totalIngreso = ventasValidas.reduce((acc, v) => acc + v.total, 0);
+  const totalGanancia = ventasValidas.reduce((acc, v) => acc + v.ganancia, 0);
+  const totalUnidades = ventasValidas.reduce((acc, v) => acc + v.cantidad, 0);
   const precioPromedio = totalUnidades > 0 ? totalIngreso / totalUnidades : 0;
 
   const partidasOrdenadas = [...partidas].sort((a, b) =>

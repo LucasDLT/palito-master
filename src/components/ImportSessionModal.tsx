@@ -18,9 +18,10 @@ export function ImportSessionModal() {
   if (!pendingImport) return null;
 
   const helados = pendingImport.helados.length;
-  const ventas = pendingImport.ventas.length;
-  const unidades = pendingImport.ventas.reduce((acc, v) => acc + v.cantidad, 0);
-  const facturacion = pendingImport.ventas.reduce((acc, v) => acc + v.total, 0);
+  const ventasValidas = pendingImport.ventas.filter((v) => !v.anulada);
+  const ventas = ventasValidas.length;
+  const unidades = ventasValidas.reduce((acc, v) => acc + v.cantidad, 0);
+  const facturacion = ventasValidas.reduce((acc, v) => acc + v.total, 0);
 
   async function importar() {
     setCargando("importar");

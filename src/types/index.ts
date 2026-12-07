@@ -27,6 +27,8 @@ export interface Partida {
   fechaIngreso: string;
   fechaActivacion?: string | null;
   fechaAgotada?: string | null;
+  /** Última vez que la partida se devolvió a su stock inicial. */
+  fechaReinicio?: string | null;
   cantidadInicial: number;
   cantidadVendida: number;
   cantidadRemanente: number;
@@ -42,6 +44,13 @@ export interface AsignacionPartida {
   costoUnitario: number;
 }
 
+export type MotivoModificacionVenta =
+  | "edicion_venta"
+  | "reinicio_partida"
+  | "cambio_precio_helado";
+
+export type MotivoAnulacionVenta = "anulacion_manual" | "reinicio_partida";
+
 export interface Venta {
   id: string;
   ownerId?: string;
@@ -56,7 +65,38 @@ export interface Venta {
   asignaciones: AsignacionPartida[];
   /** Si tiene período, la venta fue archivada al cerrar un período. */
   periodoId?: string | null;
+  /** La venta fue editada después de registrarse. */
+  modificada?: boolean;
+  modificadaEn?: string;
+  motivoModificacion?: MotivoModificacionVenta;
+  /** La venta se anuló, pero se conserva para auditoría. */
+  anulada?: boolean;
+  anuladaEn?: string;
+  motivoAnulacion?: MotivoAnulacionVenta;
   esDemo?: boolean;
+}
+
+export interface EditarVentaInput {
+  cantidad: number;
+  precioUnitario: number;
+  fecha: string;
+}
+
+export interface EditarHeladoInput {
+  nombre: string;
+  tipoBase: "agua" | "crema";
+  colores: string[];
+  icono: string;
+  precioCosto: number;
+  precioVenta: number;
+  umbralAlerta: number;
+  /** Cantidad inicial de la partida en curso. */
+  cantidadPartidaActual: number;
+}
+
+export interface OpcionesEdicionHelado {
+  /** Recalcula todas las ventas del helado al nuevo precio de venta. */
+  recalcularHistorial: boolean;
 }
 
 export interface DetallePeriodo {
@@ -86,7 +126,11 @@ export type TipoEvento =
   | "partida_agregada"
   | "partida_activada"
   | "partida_agotada"
-  | "periodo_cerrado";
+  | "partida_reiniciada"
+  | "periodo_cerrado"
+  | "helado_editado"
+  | "venta_modificada"
+  | "venta_anulada";
 
 export interface Evento {
   id: string;

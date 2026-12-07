@@ -2,8 +2,14 @@
 
 import React, { useCallback, useState } from "react";
 import { IceCream2, PackagePlus, ShoppingBasket } from "lucide-react";
-import type { Helado } from "@/types";
+import type {
+  EditarHeladoInput,
+  EditarVentaInput,
+  Helado,
+  OpcionesEdicionHelado,
+} from "@/types";
 import { useAppStore, type CrearHeladoInput } from "@/lib/app-store";
+import { obtenerPartidaEnCurso } from "@/lib/mutations";
 import { Header } from "@/components/Header";
 import { ClimaWidget } from "@/components/ClimaWidget";
 import { AuthBanner } from "@/components/AuthBanner";
@@ -33,9 +39,14 @@ export default function Home() {
     agregarPartida,
     vender,
     cerrarPeriodo,
+    reiniciarPartida,
+    actualizarHelado,
+    editarVenta,
+    anularVenta,
   } = useAppStore();
 
   const [crearAbierto, setCrearAbierto] = useState(false);
+  const [heladoEditar, setHeladoEditar] = useState<Helado | null>(null);
   const [partidaHelado, setPartidaHelado] = useState<Helado | null>(null);
   const [authAbierto, setAuthAbierto] = useState(false);
   const [authMotivo, setAuthMotivo] = useState<string | null>(null);
@@ -64,6 +75,39 @@ export default function Home() {
       );
     },
     [crearHelado, pushToast]
+  );
+
+  const handleEditarHelado = useCallback(
+    async (input: EditarHeladoInput, opciones: OpcionesEdicionHelado) => {
+      if (!heladoEditar) return;
+      await actualizarHelado(heladoEditar.id, input, opciones);
+      pushToast(
+        opciones.recalcularHistorial
+          ? `Helado actualizado y ventas recalculadas: ${input.nombre}`
+          : `Helado actualizado: ${input.nombre}`,
+        "success"
+      );
+    },
+    [heladoEditar, actualizarHelado, pushToast]
+  );
+
+  const handleEditarVenta = useCallback(
+    async (ventaId: string, input: EditarVentaInput) => {
+      await editarVenta(ventaId, input);
+      pushToast("Venta modificada: stock y estadísticas recalculados.", "success");
+    },
+    [editarVenta, pushToast]
+  );
+
+  const handleAnularVenta = useCallback(
+    async (ventaId: string) => {
+      await anularVenta(ventaId);
+      pushToast(
+        "Venta anulada: las unidades volvieron a su partida.",
+        "warning"
+      );
+    },
+    [anularVenta, pushToast]
   );
 
   const handleVender = useCallback(
@@ -187,6 +231,7 @@ export default function Home() {
                   partidas={partidas}
                   onVender={handleVender}
                   onAbrirPartida={setPartidaHelado}
+                  onEditar={setHeladoEditar}
                 />
               ))}
             </div>
@@ -209,6 +254,9 @@ export default function Home() {
             eventos={eventos}
             periodos={periodos}
             onCerrarPeriodo={cerrarPeriodo}
+            onReiniciarPartida={reiniciarPartida}
+            onEditarVenta={handleEditarVenta}
+            onAnularVenta={handleAnularVenta}
             onAviso={pushToast}
           />
         </section>
@@ -225,6 +273,23 @@ export default function Home() {
         onGuardar={handleCrear}
         modo={mode}
       />
+
+      {heladoEditar && (
+        <CrearHeladoModal
+          key={`editar-${heladoEditar.id}`}
+          isOpen
+          onClose={() => setHeladoEditar(null)}
+          onEditar={handleEditarHelado}
+          modo={mode}
+          helado={heladoEditar}
+          partidaActual={obtenerPartidaEnCurso(partidas, heladoEditar.id)}
+          ventasExistentes={
+            ventas.filter(
+              (v) => v.heladoId === heladoEditar.id && !v.anulada
+            ).length
+          }
+        />
+      )}
 
       {partidaHelado && (
         <AgregarPartidaModal

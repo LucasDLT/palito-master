@@ -2,13 +2,16 @@
 
 import React, { useState } from "react";
 import {
+  Archive,
+  Ban,
   CalendarCheck2,
   ChevronDown,
   History,
   PackagePlus,
   PackageX,
+  PencilLine,
   PlayCircle,
-  Archive,
+  RotateCcw,
 } from "lucide-react";
 import type { Evento, Periodo } from "@/types";
 import { fechaCompleta, fechaHora, moneda, numero } from "@/lib/format";
@@ -20,8 +23,16 @@ function IconoEvento({ tipo }: { tipo: Evento["tipo"] }) {
     return <PlayCircle className={`${base} text-emerald-500`} />;
   if (tipo === "partida_agotada")
     return <PackageX className={`${base} text-amber-500`} />;
+  if (tipo === "partida_reiniciada")
+    return <RotateCcw className={`${base} text-rose-500`} />;
   if (tipo === "periodo_cerrado")
     return <Archive className={`${base} text-indigo-500`} />;
+  if (tipo === "helado_editado")
+    return <PencilLine className={`${base} text-cyan-500`} />;
+  if (tipo === "venta_modificada")
+    return <PencilLine className={`${base} text-amber-500`} />;
+  if (tipo === "venta_anulada")
+    return <Ban className={`${base} text-rose-500`} />;
   return <PackagePlus className={`${base} text-cyan-500`} />;
 }
 
@@ -146,7 +157,7 @@ export function HistorialPanel({
               Historial de eventos
             </h2>
             <p className="text-[11px] text-zinc-400">
-              Partidas agregadas, agotadas y activadas
+              Partidas, ediciones, reinicios y ventas anuladas
             </p>
           </div>
         </div>

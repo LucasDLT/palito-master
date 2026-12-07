@@ -93,6 +93,29 @@ export function fechaHora(iso: string): string {
   });
 }
 
+export function horaCorta(iso: string): string {
+  return new Date(iso).toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** Valor compatible con <input type="datetime-local"> en hora local. */
+export function aInputFechaHora(iso: string): string {
+  const fecha = new Date(iso);
+  if (!Number.isFinite(fecha.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(
+    fecha.getDate()
+  )}T${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
+}
+
+/** Convierte el valor de un datetime-local a ISO (UTC). */
+export function deInputFechaHora(valor: string): string {
+  const fecha = new Date(valor);
+  return Number.isFinite(fecha.getTime()) ? fecha.toISOString() : "";
+}
+
 export function fechaCompleta(iso: string): string {
   return new Date(iso).toLocaleDateString("es-AR", {
     day: "2-digit",

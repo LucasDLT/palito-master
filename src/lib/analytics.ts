@@ -8,8 +8,13 @@ export interface Totales {
   ganancia: number;
 }
 
+/** Las ventas anuladas se conservan, pero no participan de los totales. */
+export function esVentaValida(venta: Venta): boolean {
+  return !venta.anulada;
+}
+
 export function totalesDeVentas(ventas: Venta[]): Totales {
-  return ventas.reduce<Totales>(
+  return ventas.filter(esVentaValida).reduce<Totales>(
     (acc, v) => {
       acc.ventas += 1;
       acc.unidades += v.cantidad;
@@ -24,7 +29,7 @@ export function totalesDeVentas(ventas: Venta[]): Totales {
 
 export function totalesPorHelado(ventas: Venta[]): Map<string, Totales> {
   const mapa = new Map<string, Totales>();
-  ventas.forEach((v) => {
+  ventas.filter(esVentaValida).forEach((v) => {
     const actual =
       mapa.get(v.heladoId) ??
       ({ ventas: 0, unidades: 0, facturacion: 0, costo: 0, ganancia: 0 } as Totales);
@@ -47,7 +52,7 @@ export interface StatsPartida {
 /** Ingreso/costo atribuido a cada partida según las asignaciones FIFO. */
 export function statsPorPartida(ventas: Venta[]): Map<string, StatsPartida> {
   const mapa = new Map<string, StatsPartida>();
-  ventas.forEach((v) => {
+  ventas.filter(esVentaValida).forEach((v) => {
     v.asignaciones.forEach((a) => {
       const actual = mapa.get(a.partidaId) ?? {
         unidades: 0,
