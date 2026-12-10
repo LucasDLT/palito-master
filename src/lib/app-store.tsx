@@ -99,6 +99,7 @@ interface AppStoreContextValue extends EstadoApp {
   ) => Promise<void>;
   editarVenta: (ventaId: string, input: EditarVentaInput) => Promise<void>;
   anularVenta: (ventaId: string) => Promise<void>;
+  prepararImportacion: (estado: EstadoApp) => void;
   importarSesion: () => Promise<void>;
   descartarImportacion: () => void;
   recargar: () => Promise<void>;
@@ -1094,6 +1095,10 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     [cargarNube, marcarDirty, obtenerContextoNube, user, isVerified]
   );
 
+  const prepararImportacion = useCallback((nuevo: EstadoApp) => {
+    setPendingImport(nuevo);
+  }, []);
+
   const importarSesion = useCallback(async () => {
     if (!pendingImport) return;
     const { uid } = obtenerContextoNube();
@@ -1164,6 +1169,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       actualizarHelado,
       editarVenta,
       anularVenta,
+      prepararImportacion,
       importarSesion,
       descartarImportacion,
       recargar,
@@ -1182,6 +1188,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       actualizarHelado,
       editarVenta,
       anularVenta,
+      prepararImportacion,
       importarSesion,
       descartarImportacion,
       recargar,

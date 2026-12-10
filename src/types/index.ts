@@ -163,3 +163,71 @@ export interface ResultadoAgregarPartida {
   partida: Partida;
   remanenteAnterior: number;
 }
+
+/** Estados de una suscripción de Mercado Pago. */
+export type EstadoSuscripcionMP =
+  | "activa"
+  | "cancelada"
+  | "pausada"
+  | "pendiente"      // esperando primer pago o pago recurrente
+  | "expirada";      // vencida por no pago (incluido fin de prueba de 24hs)
+
+/** Planes disponibles con precios en ARS. */
+export type PlanSuscripcionMP = "mensual" | "trimestral" | "anual";
+
+export interface Suscripcion {
+  id: string;
+  ownerId?: string;
+  email: string;
+  plan: PlanSuscripcionMP;
+  estado: EstadoSuscripcionMP;
+  precio: number;                    // monto del plan en ARS
+  fechaInicio: string;               // ISO
+  fechaProximoPago: string;          // ISO (prueba: ahora + 24hs)
+  fechaCancelacion?: string | null;
+  mercadoPagoCustomerId?: string | null;
+  mercadoPagoPreapprovalId?: string | null; // ID de suscripción recurrente de MP
+  esPremiumGratis?: boolean;         // true si está en whitelist (sin cobro)
+  enPeriodoPrueba?: boolean;         // true durante las primeras 24hs
+  esDemo?: boolean;
+}
+
+export interface PagoMP {
+  id: string;
+  ownerId?: string;
+  suscripcionId: string;
+  monto: number;
+  estado: "pendiente" | "aprobado" | "rechazado" | "reembolsado";
+  fecha: string;                     // ISO
+  referenciaExterna?: string | null; // payment id de Mercado Pago
+  esDemo?: boolean;
+}
+
+export interface MetodoPagoGuardado {
+  id: string;
+  ownerId?: string;
+  tipo: "tarjeta";                   // solo tarjeta vía Mercado Pago
+  descripcion: string;               // ej: "Visa *1234"
+  esPredeterminado: boolean;
+  fechaCreacion: string;             // ISO
+  esDemo?: boolean;
+}
+
+/** Resultado al verificar si un usuario tiene acceso premium. */
+export type AccesoPremium = {
+  tieneAcceso: boolean;
+  motivo: "premium_gratis" | "suscripcion_activa" | "sin_acceso";
+  suscripcion?: Suscripcion | null;
+};
+
+/** Sucursal / ubicación de venta (función Premium). */
+export interface Sucursal {
+  id: string;
+  ownerId?: string;
+  nombre: string;
+  direccion?: string | null;
+  ciudad?: string | null;
+  activo: boolean;
+  creadoEn: string;
+  esDemo?: boolean;
+}

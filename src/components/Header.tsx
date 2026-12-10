@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useAppStore } from "@/lib/app-store";
+import { useRouter } from "next/navigation";
 import { iniciales } from "@/lib/format";
 import { ClimaWidget } from "./ClimaWidget";
+import { Crown } from "lucide-react";
 
 interface HeaderProps {
   onCreate: () => void;
@@ -26,6 +28,7 @@ export function Header({ onCreate, onLogin }: HeaderProps) {
   const { user, isVerified, logout, resendVerification, refreshVerification } =
     useAuth();
   const { mode } = useAppStore();
+  const router = useRouter();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [ocupado, setOcupado] = useState<null | "reenviar" | "verificar">(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -214,6 +217,15 @@ export function Header({ onCreate, onLogin }: HeaderProps) {
                       </div>
                     )}
 
+                    <button
+                      onClick={() => {
+                        setMenuAbierto(false);
+                        void router.push("/suscripciones");
+                      }}
+                      className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+                    >
+                      <Crown className="w-4 h-4" /> Suscripciones Premium
+                    </button>
                     <button
                       onClick={async () => {
                         setMenuAbierto(false);

@@ -2,57 +2,88 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Solo usuarios autenticados, con email verificado y dueños del documento.
-    // Las cuentas de Google ya traen email_verified = true.
-    function usuarioValido() {
-      return request.auth != null
-        && request.auth.token.email_verified == true;
+    function signedIn() {
+      return request.auth != null;
     }
 
     function esDuenio() {
-      return usuarioValido()
-        && request.auth.uid == resource.data.ownerId;
+      return signedIn() && request.auth.uid == resource.data.ownerId;
     }
 
     function creaComoDuenio() {
-      return usuarioValido()
-        && request.auth.uid == request.resource.data.ownerId;
+      return signedIn() && request.auth.uid == request.resource.data.ownerId;
     }
 
     function actualizaSinCambiarDuenio() {
-      return esDuenio()
-        && request.resource.data.ownerId == resource.data.ownerId;
+      return esDuenio() && request.resource.data.ownerId == resource.data.ownerId;
     }
 
     match /helados/{heladoId} {
       allow read, delete: if esDuenio();
-      allow update: if actualizaSinCambiarDuenio();
       allow create: if creaComoDuenio();
+      allow update: if actualizaSinCambiarDuenio();
     }
 
     match /partidas/{partidaId} {
       allow read, delete: if esDuenio();
-      allow update: if actualizaSinCambiarDuenio();
       allow create: if creaComoDuenio();
+      allow update: if actualizaSinCambiarDuenio();
     }
 
     match /ventas/{ventaId} {
       allow read, delete: if esDuenio();
-      allow update: if actualizaSinCambiarDuenio();
       allow create: if creaComoDuenio();
+      allow update: if actualizaSinCambiarDuenio();
     }
 
     match /eventos/{eventoId} {
       allow read, delete: if esDuenio();
-      allow update: if actualizaSinCambiarDuenio();
       allow create: if creaComoDuenio();
+      allow update: if actualizaSinCambiarDuenio();
     }
 
     match /periodos/{periodoId} {
       allow read, delete: if esDuenio();
       allow update: if actualizaSinCambiarDuenio();
       allow create: if creaComoDuenio();
+    }
+
+    // Suscripciones:
+    // - el cliente puede crear su suscripción como pendiente+prueba (flujo pago) o activa+premiumGratis (whitelist en cliente)
+    // - la activación por pago real la hace el servidor (Admin SDK/webhook), que bypassa reglas
+    // - el cliente puede cancelar su propia suscripción
+    match /suscripciones/{suscripcionId} {
+      allow read: if esDuenio();
+      allow create: if creaComoDuenio()
+        && (
+          (request.resource.data.estado == 'pendiente' && request.resource.data.enPeriodoPrueba == true && request.resource.data.esPremiumGratis == false)
+          || (request.resource.data.estado == 'activa' && request.resource.data.esPremiumGratis == true)
+        );
+      allow update: if actualizaSinCambiarDuenio()
+        && request.resource.data.estado == 'cancelada';
+      allow delete: if false;
+    }
+
+    // Pagos: solo lectura del dueño. Los escribe el webhook (Admin SDK).
+    match /pagos/{pagoId} {
+      allow read: if esDuenio();
+      allow create, update, delete: if false;
+    }
+
+    match /metodos_pago/{metodoId} {
+      allow read, delete: if esDuenio();
+      allow update: if actualizaSinCambiarDuenio();
+      allow create: if creaComoDuenio();
+    }
+
+    match /sucursales/{sucursalId} {
+      allow read, delete: if esDuenio();
+      allow update: if actualizaSinCambiarDuenio();
+      allow create: if creaComoDuenio();
+    }
+
+    match /usuariosPremiumGratis/{email} {
+      allow read: if request.auth != null;
     }
   }
 }
