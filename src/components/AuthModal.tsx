@@ -9,7 +9,7 @@ import {
   ShieldAlert,
   UserPlus,
 } from "lucide-react";
-import { traducirError, useAuth } from "@/lib/auth";
+import { mensajeAmigable, useAuth } from "@/lib/auth";
 import { Modal, Boton } from "./ui";
 
 interface AuthModalProps {
@@ -32,14 +32,16 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [registroExitoso, setRegistroExitoso] = useState(false);
 
   function cambiarModo(nuevo: Modo) {
     setModo(nuevo);
     setError(null);
     setAviso(null);
+    setRegistroExitoso(false);
   }
 
-  async function ejecutar(accion: () => Promise<void>, mensajeExito?: string) {
+  async function ejecutar(accion: () => Promise<void>, mensajeExito?: string, alExito?: () => void) {
     setCargando(true);
     setError(null);
     setAviso(null);
@@ -47,17 +49,12 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
       await accion();
       if (mensajeExito) {
         setAviso(mensajeExito);
+        alExito?.();
       } else {
         onClose();
       }
     } catch (err) {
-      const code =
-        typeof err === "object" && err !== null && "code" in err
-          ? String((err as { code?: unknown }).code ?? "")
-          : "";
-      setError(
-        code ? traducirError(code) : err instanceof Error ? err.message : "Error inesperado."
-      );
+      setError(mensajeAmigable(err));
     } finally {
       setCargando(false);
     }
@@ -70,7 +67,14 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
     } else if (modo === "registro") {
       await ejecutar(
         () => signUpEmail(nombre.trim(), email.trim(), password),
-        "Cuenta creada. Te enviamos un email para verificarla; mientras tanto podés usar la app en modo temporal."
+        "Cuenta creada. Te enviamos un correo de verificación (revisá también spam). Verificá tu email y después iniciá sesión para sincronizar tus datos en la nube.",
+        () => {
+          setRegistroExitoso(true);
+          // transición suave a login para que el usuario sepa qué hacer
+          setTimeout(() => {
+            setModo("login");
+          }, 900);
+        }
       );
     } else {
       await ejecutar(
@@ -205,6 +209,11 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
         {aviso && (
           <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-xl px-3 py-2">
             {aviso}
+            {registroExitoso && (
+              <span className="block mt-2 text-emerald-600 dark:text-emerald-400 animate-pulse">
+                Pasando al inicio de sesión...
+              </span>
+            )}
           </div>
         )}
 
@@ -247,6 +256,11 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
         Los usuarios de Google no necesitan verificación. Las cuentas con email
         deben verificar su correo para guardar datos en la nube.
       </p>
+      {modo === "registro" && (
+        <div className="mt-3 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-xl px-3 py-2">
+          <b>Importante:</b> al crear la cuenta te enviamos un correo de verificación. Tenés que abrir ese enlace y luego tocar “Ya verifiqué” para que tus datos queden sincronizados en la nube.
+        </div>
+      )}
     </Modal>
   );
 }

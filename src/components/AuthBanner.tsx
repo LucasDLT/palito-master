@@ -36,11 +36,11 @@ export function AuthBanner({ onLogin }: AuthBannerProps) {
       const ok = await refreshVerification();
       setMensaje(
         ok
-          ? "¡Verificado! Ya podés guardar en la nube."
-          : "Todavía no figura como verificado. Revisá tu correo."
+          ? "¡Listo! Tu correo quedó verificado y tu cuenta ya se sincroniza con la nube."
+          : "Todavía no figura como verificado. Abrí el enlace del correo (también revisá spam) y después volvés a tocar este botón."
       );
     } catch {
-      setMensaje("No se pudo comprobar la verificación.");
+      setMensaje("No se pudo comprobar la verificación. Revisá tu conexión e intentá de nuevo.");
     } finally {
       setOcupado(null);
     }
@@ -68,10 +68,9 @@ export function AuthBanner({ onLogin }: AuthBannerProps) {
       <div className="rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-950/20 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 text-xs sm:text-sm">
         <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
         <div className="flex-1 text-amber-800 dark:text-amber-300 leading-snug">
-          <strong className="font-bold">Verificá tu email para guardar.</strong>{" "}
-          Mientras tanto podés probar todo, pero los cambios son temporales
-          (igual que en modo invitado). Enviamos un link a{" "}
-          <span className="font-semibold">{user.email}</span>.
+          <strong className="font-bold">Verificá tu email para sincronizar con la nube.</strong>{" "}
+          Te enviamos un enlace a <span className="font-semibold">{user.email}</span>. Mientras tanto podés usar la app, pero los cambios son temporales hasta que verifiques.
+          <span className="block mt-1">Cuando hagas clic en el enlace del correo, volvé acá y tocá <b>“Ya verifiqué”</b> para confirmar la sincronización.</span>
           {mensaje && <span className="block mt-1 font-semibold">{mensaje}</span>}
         </div>
         <div className="flex items-center gap-2 shrink-0">

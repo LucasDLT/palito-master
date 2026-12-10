@@ -22,6 +22,12 @@ import {
 } from "firebase/auth";
 import { auth, isFirebaseConfigured } from "./firebase";
 
+function configurarIdioma() {
+  if (auth) {
+    auth.languageCode = "es";
+  }
+}
+
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
@@ -71,6 +77,37 @@ function traducirError(code: string): string {
   }
 }
 
+export function mensajeAmigable(error: unknown): string {
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code?: unknown }).code ?? "")
+      : "";
+  if (code.startsWith("auth/")) return traducirError(code);
+
+  const raw =
+    typeof error === "object" && error !== null && "message" in error
+      ? String((error as { message?: unknown }).message ?? "")
+      : typeof error === "string"
+      ? error
+      : "";
+
+  const m = raw.toLowerCase();
+  if (m.includes("missing or insufficient permissions") || m.includes("permission-denied")) {
+    return "No tenés permisos para hacer esto. Cerrá sesión y volvé a entrar; si recién te registraste, verificá tu correo.";
+  }
+  if (m.includes("failed to parse private key") || m.includes("private_key") || m.includes("firebase admin")) {
+    return "Hay un problema con la configuración del servidor. Avisale al administrador (configuración de Firebase Admin).";
+  }
+  if (m.includes("mercadopago") || m.includes("preapproval")) {
+    return "No se pudo conectar con Mercado Pago. Intentá de nuevo en unos minutos.";
+  }
+  if (m.includes("network") || m.includes("fetch")) {
+    return "No se pudo conectar. Revisá tu conexión a internet e intentá de nuevo.";
+  }
+  if (raw && raw.length < 140 && !m.includes("firebase") && !m.includes("internal")) return raw;
+  return "Ocurrió un error. Intentá de nuevo en unos momentos.";
+}
+
 function verificarUsuario(user: User | null): boolean {
   if (!user) return false;
   return (
@@ -89,6 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const id = setTimeout(() => setLoading(false), 0);
       return () => clearTimeout(id);
     }
+    configurarIdioma();
 
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);

@@ -48,8 +48,10 @@ export function PlanesSuscripcion() {
             Planes Premium <span className="text-rose-500">●</span>
           </h2>
           <p className="text-zinc-500 mt-1">
-            Desbloqueá todas las funciones de PalitoMaster. Pago con Mercado
-            Pago.
+            Desbloqueá todas las funciones de PalitoMaster. Pago con Mercado Pago.
+          </p>
+          <p className="text-xs text-amber-700 dark:text-amber-300 mt-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-lg px-3 py-2 inline-block">
+            Al elegir un plan se activa una <b>prueba gratis de 24 horas</b> automáticamente. Después de ese plazo, si el pago no se confirma, se pausa el acceso Premium hasta que completes el pago.
           </p>
         </div>
         {esGratis && (
@@ -137,7 +139,7 @@ function PlanCard({
     <div
       className={`rounded-2xl border p-6 relative ${
         esMasVendido
-          ? "border-rose-500 bg-rose-50 ring-1 ring-rose-500"
+          ? "border-rose-500 bg-rose-50 dark:bg-rose-950/20 ring-1 ring-rose-500"
           : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
       }`}
     >
@@ -147,23 +149,23 @@ function PlanCard({
         </span>
       )}
       <div className="flex items-center gap-2 mb-4">
-        {icono}
-        <span className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">
+        <span className={esMasVendido ? "text-rose-600 dark:text-rose-400" : "text-zinc-500 dark:text-zinc-400"}>{icono}</span>
+        <span className={`text-sm font-semibold ${esMasVendido ? "text-rose-700 dark:text-rose-300" : "text-zinc-500 dark:text-zinc-400"}`}>
           {titulo}
         </span>
       </div>
       <div className="mb-6">
-        <span className="text-3xl font-bold">{new Intl.NumberFormat("es-AR", {
+        <span className={`text-3xl font-bold ${esMasVendido ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-900 dark:text-zinc-100"}`}>{new Intl.NumberFormat("es-AR", {
           style: "currency",
           currency: "ARS",
           maximumFractionDigits: 0,
         }).format(precio)}</span>
-        <span className="text-xs text-zinc-400"> / período</span>
+        <span className="text-xs text-zinc-500 dark:text-zinc-400"> / período</span>
       </div>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6">
+      <p className={`text-xs mb-6 ${esMasVendido ? "text-zinc-600 dark:text-zinc-300" : "text-zinc-500 dark:text-zinc-400"}`}>
         {descripcion}
       </p>
-      <p className="text-[11px] text-zinc-400 mb-6">{beneficio}</p>
+      <p className={`text-[11px] mb-6 ${esMasVendido ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-400"}`}>{beneficio}</p>
       <button
         onClick={() => onSuscribirse(clave as "mensual" | "trimestral" | "anual")}
         disabled={loading || esGratis}

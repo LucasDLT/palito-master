@@ -26,6 +26,7 @@ import {
   esCorreoPremiumGratis,
   metodoPredeterminado,
 } from "./suscripciones";
+import { mensajeAmigable } from "./auth";
 import type { Suscripcion, PagoMP, MetodoPagoGuardado, PlanSuscripcionMP } from "@/types";
 import type { AccesoPremium as AccesoPremiumTipo } from "@/types";
 
@@ -84,7 +85,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
         setPagos([]);
       }
     } catch (err: any) {
-      setError(err.message || "Error cargando suscripciones.");
+      setError(mensajeAmigable(err));
     } finally {
       setLoading(false);
     }
@@ -108,16 +109,43 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
         return null;
       }
 
-      const yaTieneActivaOPrueba = suscripciones.some((s) => {
-        const misma = s.email.toLowerCase().trim() === email.toLowerCase().trim();
-        if (!misma) return false;
-        if (s.estado === "activa") return true;
-        if (s.estado === "pendiente" && s.enPeriodoPrueba && new Date(s.fechaProximoPago) > new Date()) return true;
-        return false;
-      });
-      if (yaTieneActivaOPrueba) {
-        setError("Ya tenés una suscripción activa o en período de prueba.");
+      const propia = suscripciones.filter(
+        (s) => s.email.toLowerCase().trim() === email.toLowerCase().trim()
+      );
+      const activa = propia.find((s) => s.estado === "activa");
+      const pendienteVigente = propia.find(
+        (s) => s.estado === "pendiente" && s.enPeriodoPrueba && new Date(s.fechaProximoPago) > new Date()
+      );
+
+      if (activa) {
+        setError("Ya tenés una suscripción activa.");
         return null;
+      }
+
+      // Si ya hay una pendiente en prueba, reusar: reintentar el pago en lugar de bloquear
+      if (pendienteVigente) {
+        try {
+          const resp = await fetch("/api/mercadopago/preapproval", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, plan, suscripcionId: pendienteVigente.id }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data?.error || "No se pudo iniciar el pago con Mercado Pago.");
+          }
+          const initPoint = (data.init_point as string) ?? null;
+          const preapprovalId = (data.preapproval_id as string) ?? null;
+          if (preapprovalId) {
+            setSuscripciones((prev) =>
+              prev.map((s) => (s.id === pendienteVigente.id ? { ...s, mercadoPagoPreapprovalId: preapprovalId, plan } : s))
+            );
+          }
+          return { suscripcion: { ...pendienteVigente, mercadoPagoPreapprovalId: preapprovalId, plan }, initPoint };
+        } catch (err: any) {
+          setError(mensajeAmigable(err));
+          return null;
+        }
       }
 
       const esGratis = esCorreoPremiumGratis(email);
@@ -138,7 +166,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
         });
         const data = await resp.json();
         if (!resp.ok) {
-          throw new Error(data?.error || "No se pudo iniciar el pago con Mercado Pago.");
+          throw new Error(data?.error || "No se pudo iniciar el pago con Mercado Pago. Intentá de nuevo en unos minutos.");
         }
 
         const initPoint = (data.init_point as string) ?? null;
@@ -151,7 +179,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
 
         return { suscripcion: { ...creada, mercadoPagoPreapprovalId: preapprovalId }, initPoint };
       } catch (err: any) {
-        setError(err.message || "No se pudo crear la suscripción.");
+        setError(mensajeAmigable(err));
         return null;
       }
     },
@@ -182,7 +210,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
           )
         );
       } catch (err: any) {
-        setError(err.message || "No se pudo cancelar la suscripción.");
+        setError(mensajeAmigable(err));
       }
     },
     [suscripciones]
@@ -194,7 +222,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
       setPagos(lista);
       return lista;
     } catch (err: any) {
-      setError(err.message || "No se pudieron cargar los pagos.");
+      setError(mensajeAmigable(err));
       return [];
     }
   }, []);
@@ -214,7 +242,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
         setMetodosPago((prev) => [creada, ...prev.filter((m) => m.id !== creada.id)]);
         return creada;
       } catch (err: any) {
-        setError(err.message || "No se pudo guardar el método de pago.");
+        setError(mensajeAmigable(err));
         return null;
       }
     },
@@ -230,7 +258,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
       await eliminarMetodoPagoFirestore(id);
       setMetodosPago((prev) => prev.filter((m) => m.id !== id));
     } catch (err: any) {
-      setError(err.message || "No se pudo eliminar el método de pago.");
+      setError(mensajeAmigable(err));
     }
   }, []);
 
