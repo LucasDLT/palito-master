@@ -1,7 +1,9 @@
 import { MercadoPagoConfig, PreApproval, PreApprovalPlan, Payment } from "mercadopago";
 
 export function getMp() {
-  const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  // Permite definir credenciales de prueba en *_TEST sin pisar las de producción.
+  const accessToken =
+    process.env.MERCADOPAGO_ACCESS_TOKEN_TEST || process.env.MERCADOPAGO_ACCESS_TOKEN;
   if (!accessToken) {
     throw new Error("MERCADOPAGO_ACCESS_TOKEN no está configurado.");
   }

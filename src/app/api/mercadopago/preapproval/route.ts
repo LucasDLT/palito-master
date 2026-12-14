@@ -41,7 +41,8 @@ export async function POST(req: Request) {
       body: {
         reason: `Suscripción ${plan} - PalitoMaster`,
         external_reference: suscripcionId,
-        payer_email: email,
+        // No forzamos payer_email: en pruebas sandbox el comprador de MP usa otro correo
+        // que la cuenta de la app, y forzarlo provoca rechazo por mismatch.
         back_url: `${base}/suscripciones/exito`,
         auto_recurring: {
           frequency: meses,

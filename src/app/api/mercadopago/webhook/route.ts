@@ -4,7 +4,8 @@ import { getAdminDb } from "@/lib/firebase-admin";
 import { getMp, MESES_POR_PLAN, PRECIOS_PLANES } from "@/lib/mp";
 
 function verificarFirma(req: Request, dataId: string): boolean {
-  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
+  // Permite definir secreto de prueba en *_TEST sin pisar el de producción.
+  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET_TEST || process.env.MERCADOPAGO_WEBHOOK_SECRET;
   if (!secret) return true; // si no está configurado, no bloqueamos (pero se recomienda)
   const signature = req.headers.get("x-signature");
   const requestId = req.headers.get("x-request-id");
