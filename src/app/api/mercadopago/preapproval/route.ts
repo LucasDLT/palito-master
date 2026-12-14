@@ -58,7 +58,10 @@ export async function POST(req: Request) {
     });
 
     const preapprovalId = result.id ?? null;
-    const initPoint = (result as any).init_point ?? (result as any).sandbox_init_point ?? null;
+    const usingTest = !!process.env.MERCADOPAGO_ACCESS_TOKEN_TEST;
+    const initPoint = usingTest
+      ? (result as any).sandbox_init_point ?? (result as any).init_point ?? null
+      : (result as any).init_point ?? (result as any).sandbox_init_point ?? null;
 
     await ref.set(
       {
