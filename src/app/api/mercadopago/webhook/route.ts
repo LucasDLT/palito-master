@@ -45,6 +45,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true }, { status: 200 });
     }
 
+    // El simulador del panel de MP no envía x-signature ni x-request-id y usa IDs
+    // ficticios (123456). En ese caso solo confirmamos recepción para no intentar
+    // consultar una preapproval/pago inexistente en la API.
+    const sinFirma = !req.headers.get("x-signature") || !req.headers.get("x-request-id");
+    if (
+      sinFirma &&
+      process.env.MERCADOPAGO_ALLOW_UNSIGNED_WEBHOOK_TEST === "true"
+    ) {
+      return NextResponse.json(
+        { received: true, simulated: true, type, dataId },
+        { status: 200 }
+      );
+    }
+
     if (!verificarFirma(req, dataId)) {
       return NextResponse.json({ error: "Firma inválida." }, { status: 401 });
     }
