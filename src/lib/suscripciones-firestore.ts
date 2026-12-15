@@ -65,9 +65,18 @@ export async function registrarPagoFirestore(pago: Omit<PagoMP, "id"> & { id?: s
   return { id, ...pago } as PagoMP;
 }
 
-export async function obtenerPagosDeSuscripcionFirestore(suscripcionId: string): Promise<PagoMP[]> {
+export async function obtenerPagosDeSuscripcionFirestore(
+  suscripcionId: string,
+  ownerId: string
+): Promise<PagoMP[]> {
   if (!db) throw new Error("Firestore no está disponible.");
-  const q = query(collection(db, COLECCIONES.pagos), where("suscripcionId", "==", suscripcionId));
+  // Filtramos por ownerId para cumplir las reglas de Firestore (el query debe
+  // estar acotado al dueño; filtrar solo por suscripcionId provoca permission-denied).
+  const q = query(
+    collection(db, COLECCIONES.pagos),
+    where("ownerId", "==", ownerId),
+    where("suscripcionId", "==", suscripcionId)
+  );
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PagoMP, "id">) }));
 }

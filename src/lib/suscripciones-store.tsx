@@ -78,8 +78,8 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
       setMetodosPago(metodos);
 
       const relevante = suscList.find((s) => s.estado === "activa" || s.estado === "pendiente");
-      if (relevante) {
-        const pagosList = await obtenerPagosDeSuscripcionFirestore(relevante.id);
+      if (relevante && user) {
+        const pagosList = await obtenerPagosDeSuscripcionFirestore(relevante.id, user.uid);
         setPagos(pagosList);
       } else {
         setPagos([]);
@@ -217,15 +217,16 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
   );
 
   const obtenerPagos = useCallback(async (suscripcionId: string): Promise<PagoMP[]> => {
+    if (!user) return [];
     try {
-      const lista = await obtenerPagosDeSuscripcionFirestore(suscripcionId);
+      const lista = await obtenerPagosDeSuscripcionFirestore(suscripcionId, user.uid);
       setPagos(lista);
       return lista;
     } catch (err: any) {
       setError(mensajeAmigable(err));
       return [];
     }
-  }, []);
+  }, [user]);
 
   const agregarMetodoPago = useCallback(
     async (descripcion: string, esPredeterminado = false): Promise<MetodoPagoGuardado | null> => {
