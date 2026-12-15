@@ -37,15 +37,11 @@ export async function POST(req: Request) {
     const base = appBaseUrl();
     const { preapproval } = getMp();
 
-    // MP requiere payer_email. En sandbox debe ser el email del comprador de prueba;
-    // en producción, el de la cuenta real. Se permite override por env para pruebas.
-    const payerEmail = process.env.MERCADOPAGO_PAYER_EMAIL_TEST || email;
-
     const result = await preapproval.create({
       body: {
         reason: `Suscripción ${plan} - PalitoMaster`,
         external_reference: suscripcionId,
-        payer_email: payerEmail,
+        payer_email: email,
         back_url: `${base}/suscripciones/exito`,
         auto_recurring: {
           frequency: meses,
