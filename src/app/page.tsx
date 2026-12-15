@@ -66,6 +66,13 @@ export default function Home() {
     setAuthAbierto(true);
   }, []);
 
+  const handleLoginExitoso = useCallback(() => {
+    pushToast(
+      "¡Bienvenido! Cuando elijas un plan, tenés 24 hs gratis de prueba desde ese momento.",
+      "info"
+    );
+  }, [pushToast]);
+
   const handleCrear = useCallback(
     async (input: CrearHeladoInput) => {
       await crearHelado(input);
@@ -316,6 +323,7 @@ export default function Home() {
         open={authAbierto}
         onClose={() => setAuthAbierto(false)}
         motivo={authMotivo}
+        onLoginExitoso={handleLoginExitoso}
       />
 
       <ImportSessionModal />

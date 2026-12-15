@@ -6,6 +6,7 @@ import { crearSucursalEnEstado, validarSucursal } from "@/lib/sucursales";
 import type { Sucursal } from "@/types";
 import { RequierePremium } from "./RequierePremium";
 import { useAuth } from "@/lib/auth";
+import { ConfirmDialog } from "@/components/ui";
 
 const STORAGE_KEY = "pm_sucursales";
 
@@ -33,6 +34,7 @@ export function Sucursales() {
   const [ciudad, setCiudad] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [abierto, setAbierto] = useState(false);
+  const [sucursalEliminar, setSucursalEliminar] = useState<string | null>(null);
 
   useEffect(() => {
     setSucursales(cargar(ownerId));
@@ -74,9 +76,12 @@ export function Sucursales() {
     persistir(sucursales.map((s) => (s.id === id ? { ...s, activo: !s.activo } : s)));
   };
 
-  const handleEliminar = (id: string) => {
-    if (!window.confirm("¿Eliminar esta sucursal?")) return;
-    persistir(sucursales.filter((s) => s.id !== id));
+  const handleEliminar = (id: string) => setSucursalEliminar(id);
+
+  const confirmarEliminacion = () => {
+    if (!sucursalEliminar) return;
+    persistir(sucursales.filter((s) => s.id !== sucursalEliminar));
+    setSucursalEliminar(null);
   };
 
   return (
@@ -207,6 +212,18 @@ export function Sucursales() {
             </div>
           )}
         </div>
+
+        <ConfirmDialog
+          open={!!sucursalEliminar}
+          onClose={() => setSucursalEliminar(null)}
+          onConfirm={confirmarEliminacion}
+          title="Eliminar sucursal"
+          description={`¿Eliminar “${
+            sucursales.find((s) => s.id === sucursalEliminar)?.nombre ?? "esta sucursal"
+          }”? Esta acción no se puede deshacer.`}
+          confirmLabel="Eliminar"
+          cancelLabel="Volver"
+        />
       </RequierePremium>
     </section>
   );

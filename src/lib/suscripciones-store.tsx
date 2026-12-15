@@ -266,6 +266,14 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
     await cargarSuscripciones();
   }, [cargarSuscripciones]);
 
+  // Si la cancelación se hizo desde Mercado Pago, al volver a la pestaña se
+  // refresca el estado y los planes vuelven a habilitarse.
+  useEffect(() => {
+    const alVolver = () => void cargarSuscripciones();
+    window.addEventListener("focus", alVolver);
+    return () => window.removeEventListener("focus", alVolver);
+  }, [cargarSuscripciones]);
+
   const value = useMemo<SuscripcionStoreContextValue>(
     () => ({
       suscripciones,

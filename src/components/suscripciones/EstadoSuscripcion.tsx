@@ -4,12 +4,18 @@ import { useState } from "react";
 import { Clock, Crown, Trash2, ExternalLink } from "lucide-react";
 import { useSuscripcion } from "@/lib/suscripciones-store";
 import { fechaHora } from "@/lib/format";
-import { Toasts, type ToastItem, type ToastTipo } from "@/components/ui";
+import {
+  ConfirmDialog,
+  Toasts,
+  type ToastItem,
+  type ToastTipo,
+} from "@/components/ui";
 
 export function EstadoSuscripcion() {
   const { suscripciones, cancelarSuscripcion, recargar, loading, error } = useSuscripcion();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [reintentando, setReintentando] = useState(false);
+  const [confirmarCancelar, setConfirmarCancelar] = useState(false);
 
   const pushToast = (mensaje: string, tipo: ToastTipo = "success") => {
     const id = Date.now() + Math.random();
@@ -28,11 +34,12 @@ export function EstadoSuscripcion() {
   );
   const cancelada = suscripciones.find((s) => s.estado === "cancelada");
 
-  const handleCancelar = async () => {
+  const handleCancelar = () => setConfirmarCancelar(true);
+
+  const confirmarCancelacion = async () => {
     if (!activa) return;
-    if (!window.confirm("¿Estás seguro de que querés cancelar tu suscripción Premium?")) return;
     await cancelarSuscripcion(activa.id);
-    pushToast("Suscripción cancelada.", "warning");
+    pushToast("Suscripción cancelada. Ya podés elegir un plan nuevo.", "warning");
     await recargar();
   };
 
@@ -148,6 +155,17 @@ export function EstadoSuscripcion() {
       )}
 
       {error && <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-800 text-sm">{error}</div>}
+
+      <ConfirmDialog
+        open={confirmarCancelar && !!activa}
+        onClose={() => setConfirmarCancelar(false)}
+        onConfirm={confirmarCancelacion}
+        title="Cancelar suscripción"
+        description="Si cancelás, perdés el acceso Premium al finalizar el periodo vigente y vas a poder elegir un plan nuevo. Esta acción no elimina tus datos."
+        confirmLabel="Sí, cancelar"
+        cancelLabel="Volver"
+      />
+
       <Toasts toasts={toasts} />
     </section>
   );

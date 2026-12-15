@@ -93,7 +93,7 @@ export function mensajeAmigable(error: unknown): string {
 
   const m = raw.toLowerCase();
   if (m.includes("missing or insufficient permissions") || m.includes("permission-denied")) {
-    return "No tenés permisos para hacer esto. Cerrá sesión y volvé a entrar; si recién te registraste, verificá tu correo.";
+    return "Tu sesión no pudo leer tus datos guardados. Si recién te registraste, verificá tu correo y tocá “Ya verifiqué”. Si ya lo verificaste, cerrá sesión y volvé a entrar.";
   }
   if (m.includes("failed to parse private key") || m.includes("private_key") || m.includes("firebase admin")) {
     return "Hay un problema con la configuración del servidor. Avisale al administrador (configuración de Firebase Admin).";

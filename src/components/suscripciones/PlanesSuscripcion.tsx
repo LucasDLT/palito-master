@@ -5,12 +5,12 @@ import { ArrowRight, Crown, ShieldCheck, Clock } from "lucide-react";
 import { useSuscripcion } from "@/lib/suscripciones-store";
 import { esCorreoPremiumGratis, PRECIOS_PLANES } from "@/lib/suscripciones";
 import { useAuth } from "@/lib/auth";
-import { moneda } from "@/lib/format";
+import { fechaHora, moneda } from "@/lib/format";
 import { Toasts, type ToastItem, type ToastTipo } from "@/components/ui";
 
 export function PlanesSuscripcion() {
   const { user } = useAuth();
-  const { crearSuscripcion, loading, error } = useSuscripcion();
+  const { crearSuscripcion, loading, error, suscripciones } = useSuscripcion();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const pushToast = (mensaje: string, tipo: ToastTipo = "success") => {
@@ -24,9 +24,32 @@ export function PlanesSuscripcion() {
   const email = user?.email ?? "";
   const esGratis = esCorreoPremiumGratis(email);
 
+  const planVigente = suscripciones.find(
+    (s) =>
+      s.estado === "activa" ||
+      s.estado === "pausada" ||
+      (s.estado === "pendiente" &&
+        s.enPeriodoPrueba &&
+        new Date(s.fechaProximoPago) > new Date())
+  );
+  const hayPlanVigente = !!planVigente && !esGratis;
+
+  const mensajePlanVigente =
+    planVigente?.estado === "activa"
+      ? "Ya tenés una suscripción activa. No hace falta volver a pagar."
+      : planVigente?.estado === "pausada"
+      ? "Tu suscripción está pausada. Gestioná ese plan antes de pagar otro."
+      : `Ya tenés una suscripción en prueba hasta ${fechaHora(
+          planVigente?.fechaProximoPago ?? ""
+        )}. Completá ese pago antes de elegir otro plan.`;
+
   const handleSuscribirse = async (plan: "mensual" | "trimestral" | "anual") => {
     if (esGratis) {
       pushToast("Tu correo ya tiene acceso Premium gratuito permanente.", "success");
+      return;
+    }
+    if (hayPlanVigente) {
+      pushToast(mensajePlanVigente, "warning");
       return;
     }
     const resultado = await crearSuscripcion(plan);
@@ -62,6 +85,19 @@ export function PlanesSuscripcion() {
         )}
       </div>
 
+      {hayPlanVigente && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-amber-800 dark:text-amber-200">
+          <Crown className="w-5 h-5 shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-bold">{mensajePlanVigente}</p>
+            <p className="text-xs mt-1">
+              No se pueden acumular planes. Si querés cambiar de plan, cancelá la
+              actual desde “Tu suscripción” y después elegí uno nuevo.
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <PlanCard
           clave="mensual"
@@ -73,6 +109,7 @@ export function PlanesSuscripcion() {
           esMasVendido={false}
           esGratis={esGratis}
           loading={loading}
+          bloqueado={hayPlanVigente}
           onSuscribirse={handleSuscribirse}
         />
         <PlanCard
@@ -85,6 +122,7 @@ export function PlanesSuscripcion() {
           esMasVendido={true}
           esGratis={esGratis}
           loading={loading}
+          bloqueado={hayPlanVigente}
           onSuscribirse={handleSuscribirse}
         />
         <PlanCard
@@ -97,6 +135,7 @@ export function PlanesSuscripcion() {
           esMasVendido={false}
           esGratis={esGratis}
           loading={loading}
+          bloqueado={hayPlanVigente}
           onSuscribirse={handleSuscribirse}
         />
       </div>
@@ -122,6 +161,7 @@ function PlanCard({
   esMasVendido,
   esGratis,
   loading,
+  bloqueado,
   onSuscribirse,
 }: {
   clave: string;
@@ -133,6 +173,7 @@ function PlanCard({
   esMasVendido: boolean;
   esGratis: boolean;
   loading: boolean;
+  bloqueado: boolean;
   onSuscribirse: (plan: "mensual" | "trimestral" | "anual") => void;
 }) {
   return (
@@ -168,16 +209,20 @@ function PlanCard({
       <p className={`text-[11px] mb-6 ${esMasVendido ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-400"}`}>{beneficio}</p>
       <button
         onClick={() => onSuscribirse(clave as "mensual" | "trimestral" | "anual")}
-        disabled={loading || esGratis}
+        disabled={loading || esGratis || bloqueado}
         className={`w-full py-3 rounded-xl font-bold text-sm transition ${
-          esGratis
+          esGratis || bloqueado
             ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed"
             : esMasVendido
             ? "bg-rose-500 text-white hover:bg-rose-600 shadow-lg shadow-rose-500/30"
             : "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-700"
         }`}
       >
-        {esGratis ? "Ya tenés acceso" : (
+        {esGratis ? (
+          "Ya tenés acceso"
+        ) : bloqueado ? (
+          "Ya tenés un plan"
+        ) : (
           <>
             {loading ? "Procesando..." : "Pagar con Mercado Pago"}
             <ArrowRight className="ml-2 w-4 h-4 inline" />

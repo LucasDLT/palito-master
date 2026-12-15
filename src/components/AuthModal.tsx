@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Globe,
   KeyRound,
@@ -17,11 +17,13 @@ interface AuthModalProps {
   onClose: () => void;
   /** Mensaje contextual: p. ej. "Iniciá sesión para guardar tus cambios". */
   motivo?: string | null;
+  /** Se dispara después de un login exitoso (email o Google). */
+  onLoginExitoso?: () => void;
 }
 
 type Modo = "login" | "registro" | "reset";
 
-export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
+export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalProps) {
   const { signInGoogle, signInEmail, signUpEmail, resetPassword, configured } =
     useAuth();
 
@@ -33,6 +35,14 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [registroExitoso, setRegistroExitoso] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setRegistroExitoso(false);
+      setAviso(null);
+      setError(null);
+    }
+  }, [open]);
 
   function cambiarModo(nuevo: Modo) {
     setModo(nuevo);
@@ -47,9 +57,9 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
     setAviso(null);
     try {
       await accion();
+      alExito?.();
       if (mensajeExito) {
         setAviso(mensajeExito);
-        alExito?.();
       } else {
         onClose();
       }
@@ -63,17 +73,20 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (modo === "login") {
-      await ejecutar(() => signInEmail(email.trim(), password));
+      await ejecutar(
+        () => signInEmail(email.trim(), password),
+        undefined,
+        () => onLoginExitoso?.()
+      );
     } else if (modo === "registro") {
       await ejecutar(
         () => signUpEmail(nombre.trim(), email.trim(), password),
-        "Cuenta creada. Te enviamos un correo de verificación (revisá también spam). Verificá tu email y después iniciá sesión para sincronizar tus datos en la nube.",
+        "Cuenta creada. Revisá tu correo (también spam) y verificá tu email. Ya te dejamos en el inicio de sesión.",
         () => {
           setRegistroExitoso(true);
-          // transición suave a login para que el usuario sepa qué hacer
-          setTimeout(() => {
-            setModo("login");
-          }, 900);
+          setNombre("");
+          setPassword("");
+          setModo("login");
         }
       );
     } else {
@@ -116,7 +129,9 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
         <>
           <button
             type="button"
-            onClick={() => ejecutar(() => signInGoogle())}
+            onClick={() =>
+              ejecutar(() => signInGoogle(), undefined, () => onLoginExitoso?.())
+            }
             disabled={cargando || !configured}
             className="w-full flex items-center justify-center gap-2.5 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -209,11 +224,6 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
         {aviso && (
           <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-xl px-3 py-2">
             {aviso}
-            {registroExitoso && (
-              <span className="block mt-2 text-emerald-600 dark:text-emerald-400 animate-pulse">
-                Pasando al inicio de sesión...
-              </span>
-            )}
           </div>
         )}
 
@@ -239,7 +249,7 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
         >
           Volver a iniciar sesión
         </button>
-      ) : (
+      ) : !registroExitoso ? (
         <div className="mt-4 text-center text-xs text-zinc-500">
           {modo === "login" ? "¿No tenés cuenta?" : "¿Ya tenés cuenta?"}{" "}
           <button
@@ -250,7 +260,7 @@ export function AuthModal({ open, onClose, motivo }: AuthModalProps) {
             {modo === "login" ? "Crear una" : "Iniciar sesión"}
           </button>
         </div>
-      )}
+      ) : null}
 
       <p className="mt-4 text-[11px] leading-relaxed text-zinc-400 text-center">
         Los usuarios de Google no necesitan verificación. Las cuentas con email

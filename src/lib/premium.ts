@@ -41,6 +41,6 @@ export function mensajeSinPremium(motivo: AccesoPremium["motivo"]): string {
       return "Tu suscripción está activa.";
     case "sin_acceso":
     default:
-      return "Esta función requiere una suscripción Premium. Podés activarla desde el menú de usuario.";
+      return "Esta función requiere iniciar sesión con un correo verificado y una suscripción Premium. Podés activarla desde el menú de usuario.";
   }
 }
