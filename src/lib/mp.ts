@@ -30,9 +30,9 @@ export function appBaseUrl(): string {
 }
 
 export const PRECIOS_PLANES: Record<string, number> = {
-  mensual: 100,
-  trimestral: 200,
-  anual: 300,
+  mensual: 4990,
+  trimestral: 12990,
+  anual: 44990,
 };
 
 export const MESES_POR_PLAN: Record<string, number> = {

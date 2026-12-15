@@ -14,9 +14,9 @@ export const CORREOS_PREMIUM_GRATIS = [
 
 /** Precios de los planes en ARS. */
 export const PRECIOS_PLANES: Record<PlanSuscripcionMP, number> = {
-  mensual: 100,
-  trimestral: 200,
-  anual: 300,
+  mensual: 4990,
+  trimestral: 12990,
+  anual: 44990,
 };
 
 /** Días de duración por plan (para calcular fechaProximoPago tras pago aprobado). */
