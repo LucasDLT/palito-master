@@ -17,7 +17,7 @@ export function getMp() {
 }
 
 export function appBaseUrl(): string {
-  const configurada = process.env.NEXT_PUBLIC_APP_URL;
+  const configurada = process.env.APP_URL;
   if (configurada) return configurada.replace(/\/$/, "");
 
   // En Vercel, VERCEL_URL apunta al deploy/preview y puede caer en protección de
