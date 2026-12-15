@@ -17,10 +17,16 @@ export function getMp() {
 }
 
 export function appBaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
-  ).replace(/\/$/, "");
+  const configurada = process.env.NEXT_PUBLIC_APP_URL;
+  if (configurada) return configurada.replace(/\/$/, "");
+
+  // En Vercel, VERCEL_URL apunta al deploy/preview y puede caer en protección de
+  // deployment. El retorno de MP debe usar siempre el dominio público de la app.
+  if (process.env.NODE_ENV === "production") {
+    return "https://palito-master.vercel.app";
+  }
+
+  return "http://localhost:3000";
 }
 
 export const PRECIOS_PLANES: Record<string, number> = {
