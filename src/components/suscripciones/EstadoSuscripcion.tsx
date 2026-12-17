@@ -70,7 +70,7 @@ export function EstadoSuscripcion() {
     <section className="space-y-6">
       <h2 className="text-xl font-bold">Tu suscripción</h2>
 
-      {loading && <div className="animate-pulse h-32 rounded-xl bg-zinc-200 dark:bg-zinc-800" />}
+      {loading && <div className="animate-pulse h-32 rounded-xl bg-app-surface-2" />}
 
       {!loading && activa && (
         <div className="rounded-2xl border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/30 p-6">
@@ -127,34 +127,34 @@ export function EstadoSuscripcion() {
       )}
 
       {!loading && !activa && !pendiente && pendienteVencida && (
-        <div className="rounded-2xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-900/30 p-6">
+        <div className="rounded-2xl border border-brand/30 bg-brand-soft p-6">
           <div className="flex items-center gap-3 mb-4">
-            <Clock className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-            <span className="font-bold text-rose-800 dark:text-rose-200">Período de prueba vencido</span>
+            <Clock className="w-5 h-5 text-brand-ink" />
+            <span className="font-bold text-brand-ink">Período de prueba vencido</span>
           </div>
-          <p className="text-sm text-rose-700 dark:text-rose-300 mb-4">
+          <p className="text-sm text-brand-ink mb-4">
             Tu prueba de 24 horas venció y el pago no se confirmó. Elegí un plan para activar Premium.
           </p>
         </div>
       )}
 
       {!loading && !activa && !pendiente && !pendienteVencida && cancelada && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6">
+        <div className="rounded-2xl border border-app-border bg-app-surface p-6">
           <div className="flex items-center gap-3 mb-4">
-            <Trash2 className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
-            <span className="font-bold text-zinc-800 dark:text-zinc-200">Cancelada</span>
+            <Trash2 className="w-5 h-5 text-app-muted" />
+            <span className="font-bold text-app-text">Cancelada</span>
           </div>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Tu suscripción fue cancelada.</p>
+          <p className="text-sm text-app-muted">Tu suscripción fue cancelada.</p>
         </div>
       )}
 
       {!loading && !activa && !pendiente && !pendienteVencida && !cancelada && (
-        <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-8 text-center">
-          <p className="text-zinc-500">No tenés una suscripción activa.</p>
+        <div className="rounded-xl border border-dashed border-app-border bg-app-surface p-8 text-center">
+          <p className="text-app-muted">No tenés una suscripción activa.</p>
         </div>
       )}
 
-      {error && <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-800 text-sm">{error}</div>}
+      {error && <div className="bg-brand-soft border border-brand/30 rounded-xl p-4 text-brand-ink text-sm">{error}</div>}
 
       <ConfirmDialog
         open={confirmarCancelar && !!activa}

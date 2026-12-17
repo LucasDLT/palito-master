@@ -132,17 +132,17 @@ export function ReinversionCard({
   const recuperada = ingreso >= inversion && inversion > 0;
 
   return (
-    <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
-      <div className="p-5 sm:p-6 border-b border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="rounded-3xl border border-app-border bg-app-surface shadow-sm overflow-hidden">
+      <div className="p-5 sm:p-6 border-b border-app-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="p-2.5 rounded-2xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400">
             <PiggyBank className="w-5 h-5" />
           </span>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-base sm:text-lg font-bold text-app-text">
               Reinversión
             </h2>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-app-muted">
               ¿Ya recuperaste la inversión? ¿Podés comprar otra partida?
             </p>
           </div>
@@ -161,7 +161,7 @@ export function ReinversionCard({
         {modo === "partida" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-400 mb-1">
+              <label className="block text-[10px] font-bold uppercase tracking-wide text-app-muted mb-1">
                 Helado
               </label>
               <select
@@ -170,7 +170,7 @@ export function ReinversionCard({
                   setHeladoSel(e.target.value);
                   setPartidaSel("");
                 }}
-                className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold"
+                className="w-full px-3 py-2 rounded-xl border border-app-border bg-app-surface text-xs font-semibold"
               >
                 {conPartidas.length === 0 && <option value="">Sin partidas</option>}
                 {conPartidas.map((h) => (
@@ -181,13 +181,13 @@ export function ReinversionCard({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-400 mb-1">
+              <label className="block text-[10px] font-bold uppercase tracking-wide text-app-muted mb-1">
                 Partida
               </label>
               <select
                 value={partidaEfectiva?.id ?? ""}
                 onChange={(e) => setPartidaSel(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold"
+                className="w-full px-3 py-2 rounded-xl border border-app-border bg-app-surface text-xs font-semibold"
               >
                 {partidasHelado.length === 0 && <option value="">Sin partidas</option>}
                 {partidasHelado.map((p) => (
@@ -210,7 +210,7 @@ export function ReinversionCard({
         )}
 
         {inversion === 0 ? (
-          <div className="p-6 text-center text-sm text-zinc-400 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800">
+          <div className="p-6 text-center text-sm text-app-muted rounded-2xl border border-dashed border-app-border">
             Todavía no hay partidas registradas para calcular la reinversión.
           </div>
         ) : (
@@ -224,24 +224,24 @@ export function ReinversionCard({
                   +{moneda(ganancia)}
                 </div>
               </div>
-              <div className="rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800 p-3.5">
-                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-zinc-500">
+              <div className="rounded-2xl bg-app-surface-2/40 border border-app-border p-3.5">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-app-muted">
                   <Coins className="w-3.5 h-3.5" /> Inversión
                 </div>
-                <div className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-100">
+                <div className="text-xl sm:text-2xl font-black text-app-text">
                   {moneda(inversion)}
                 </div>
               </div>
-              <div className="rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800 p-3.5">
-                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-zinc-500">
+              <div className="rounded-2xl bg-app-surface-2/40 border border-app-border p-3.5">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-app-muted">
                   <Wallet className="w-3.5 h-3.5" /> Ingresos
                 </div>
-                <div className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-100">
+                <div className="text-xl sm:text-2xl font-black text-app-text">
                   {moneda(ingreso)}
                 </div>
               </div>
-              <div className="rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800 p-3.5">
-                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-zinc-500">
+              <div className="rounded-2xl bg-app-surface-2/40 border border-app-border p-3.5">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-app-muted">
                   <RotateCcw className="w-3.5 h-3.5" /> Recuperado
                 </div>
                 <div
@@ -257,7 +257,7 @@ export function ReinversionCard({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-1.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-app-muted mb-1.5">
                 <span>Recuperación de la inversión</span>
                 <span>
                   {moneda(ingreso)} / {moneda(inversion)}
@@ -268,7 +268,7 @@ export function ReinversionCard({
                 color={recuperada ? "emerald" : "amber"}
                 className="h-2.5"
               />
-              <p className="text-[11px] text-zinc-500 mt-1.5">
+              <p className="text-[11px] text-app-muted mt-1.5">
                 {recuperada
                   ? "La inversión ya está cubierta con las ventas."
                   : `Faltan ${moneda(faltan)} para recuperar la inversión${
@@ -286,16 +286,16 @@ export function ReinversionCard({
                 className={`rounded-2xl border p-3.5 ${
                   recompraPartidas > 0
                     ? "border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/70 dark:bg-emerald-950/20"
-                    : "border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/30"
+                    : "border-app-border bg-app-surface-2/70"
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-zinc-500 mb-1">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-app-muted mb-1">
                   <PackagePlus className="w-3.5 h-3.5" /> Capacidad de recompra
                 </div>
-                <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                <div className="text-sm font-bold text-app-text">
                   {numero(recompraUnidades)} unidades
                 </div>
-                <div className="text-[11px] text-zinc-500">
+                <div className="text-[11px] text-app-muted">
                   {recompraPartidas > 0
                     ? `o ${numero(recompraPartidas)} partida${
                         recompraPartidas === 1 ? "" : "s"
@@ -316,7 +316,7 @@ export function ReinversionCard({
                 ) : (
                   <Coins className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 )}
-                <div className="text-[11px] leading-snug text-zinc-700 dark:text-zinc-300">
+                <div className="text-[11px] leading-snug text-app-text">
                   {recuperada ? (
                     <>
                       <strong className="text-emerald-700 dark:text-emerald-300">
@@ -337,7 +337,7 @@ export function ReinversionCard({
               </div>
             </div>
 
-            <p className="text-[10px] text-zinc-400">
+            <p className="text-[10px] text-app-muted">
               {modo === "total"
                 ? "El total acumulado incluye también las ventas archivadas en períodos cerrados."
                 : "La ganancia se calcula solo con las unidades vendidas de esta partida (FIFO)."}

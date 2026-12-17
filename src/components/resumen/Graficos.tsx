@@ -44,11 +44,11 @@ function TooltipDonut({
   const item = payload[0];
   const valor = item?.value ?? 0;
   return (
-    <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 shadow-xl text-xs">
-      <div className="font-bold text-zinc-900 dark:text-zinc-100">
+    <div className="rounded-xl border border-app-border bg-app-surface px-3 py-2 shadow-xl text-xs">
+      <div className="font-bold text-app-text">
         {item?.name ?? "—"}
       </div>
-      <div className="text-zinc-500 dark:text-zinc-400">
+      <div className="text-app-muted">
         {numero(valor)} u. · {porcentaje(valor, total)}%
       </div>
     </div>
@@ -74,10 +74,10 @@ function Donut({
   const visibles = datos.filter((d) => d.value > 0);
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4">
+    <div className="rounded-2xl border border-app-border bg-app-surface/60 p-4">
       <div className="mb-2">
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{titulo}</h3>
-        <p className="text-[11px] text-zinc-400">{descripcion}</p>
+        <h3 className="text-sm font-bold text-app-text">{titulo}</h3>
+        <p className="text-[11px] text-app-muted">{descripcion}</p>
       </div>
 
       {visibles.length === 0 ? (
@@ -108,14 +108,14 @@ function Donut({
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full w-full rounded-full border-8 border-zinc-100 dark:border-zinc-800 animate-pulse" />
+              <div className="h-full w-full rounded-full border-8 border-app-border animate-pulse" />
             )}
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-black text-zinc-900 dark:text-zinc-100 leading-none">
+              <span className="text-2xl font-black text-app-text leading-none">
                 {centroValor}
               </span>
-              <span className="text-[10px] uppercase tracking-wider font-bold text-zinc-400 mt-1">
+              <span className="text-[10px] uppercase tracking-wider font-bold text-app-muted mt-1">
                 {centroLabel}
               </span>
             </div>
@@ -132,13 +132,13 @@ function Donut({
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: d.color }}
                 />
-                <span className="flex-1 truncate text-zinc-600 dark:text-zinc-300">
+                <span className="flex-1 truncate text-app-text">
                   {d.name}
                 </span>
-                <span className="font-bold text-zinc-800 dark:text-zinc-200">
+                <span className="font-bold text-app-text">
                   {numero(d.value)} u.
                 </span>
-                <span className="text-zinc-400 w-8 text-right">
+                <span className="text-app-muted w-8 text-right">
                   {porcentaje(d.value, total)}%
                 </span>
               </div>

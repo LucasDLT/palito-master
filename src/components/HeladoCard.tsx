@@ -89,12 +89,12 @@ export function HeladoCard({
   }
 
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden">
+    <div className="bg-app-surface border border-app-border rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden">
       {esAlertaStock && (
         <div
           className={`absolute top-0 left-0 right-0 py-1 px-3 text-center text-[11px] font-bold flex items-center justify-center gap-1.5 z-10 ${
             sinStock
-              ? "bg-rose-500 text-white"
+              ? "bg-brand text-brand-contrast"
               : "bg-amber-500 text-white"
           }`}
         >
@@ -120,15 +120,15 @@ export function HeladoCard({
                 {helado.tipoBase}
               </span>
               {helado.esDemo && (
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-app-surface-2 text-app-muted">
                   Ejemplo
                 </span>
               )}
             </div>
-            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-1 leading-tight line-clamp-2">
+            <h3 className="text-base font-bold text-app-text mt-1 leading-tight line-clamp-2">
               {helado.nombre}
             </h3>
-            <div className="text-[11px] text-zinc-400 flex items-center gap-1 mt-0.5">
+            <div className="text-[11px] text-app-muted flex items-center gap-1 mt-0.5">
               <TrendingUp className="w-3 h-3 text-emerald-500" />
               <span>Margen: {moneda(gananciaUnitaria)} / u.</span>
             </div>
@@ -138,47 +138,47 @@ export function HeladoCard({
             onClick={() => onEditar(helado)}
             aria-label={`Editar ${helado.nombre}`}
             title="Editar helado"
-            className="shrink-0 p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+            className="shrink-0 p-1.5 rounded-lg text-app-muted hover:text-brand-ink hover:bg-brand-soft transition"
           >
             <Pencil className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 mt-4 bg-zinc-50 dark:bg-zinc-800/40 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-800 text-xs">
+        <div className="grid grid-cols-2 gap-2 mt-4 bg-app-surface-2/40 p-3 rounded-2xl border border-app-border text-xs">
           <div>
-            <span className="text-zinc-400 block font-medium text-[10px] uppercase tracking-wide">
+            <span className="text-app-muted block font-medium text-[10px] uppercase tracking-wide">
               Ventas del período
             </span>
-            <span className="text-xl font-black text-rose-500">
+            <span className="text-xl font-black text-brand">
               {helado.ventasTotales}
-              <span className="text-[10px] font-normal text-zinc-400"> u.</span>
+              <span className="text-[10px] font-normal text-app-muted"> u.</span>
             </span>
           </div>
           <div className="text-right">
-            <span className="text-zinc-400 block font-medium text-[10px] uppercase tracking-wide">
+            <span className="text-app-muted block font-medium text-[10px] uppercase tracking-wide">
               Stock disponible
             </span>
             <span
               className={`text-xl font-black ${
                 sinStock
-                  ? "text-rose-500"
+                  ? "text-brand"
                   : esAlertaStock
                   ? "text-amber-500"
-                  : "text-zinc-800 dark:text-zinc-200"
+                  : "text-app-text"
               }`}
             >
               {helado.stockActual}
-              <span className="text-[10px] font-normal text-zinc-400"> u.</span>
+              <span className="text-[10px] font-normal text-app-muted"> u.</span>
             </span>
           </div>
         </div>
 
-        <div className="mt-3 text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center justify-between gap-2">
+        <div className="mt-3 text-[11px] text-app-muted flex items-center justify-between gap-2">
           <span className="truncate">
             {activa ? (
               <>
                 Partida en curso:{" "}
-                <strong className="text-zinc-700 dark:text-zinc-300">
+                <strong className="text-app-text">
                   {activa.cantidadRemanente} u.
                 </strong>
                 {enEspera > 0 && (
@@ -189,27 +189,27 @@ export function HeladoCard({
                 )}
               </>
             ) : sinStock ? (
-              <span className="text-rose-500 font-semibold">Sin partida activa</span>
+              <span className="text-brand font-semibold">Sin partida activa</span>
             ) : (
               "—"
             )}
           </span>
           <span className="shrink-0">
-            PVP <strong className="text-zinc-800 dark:text-zinc-200">{moneda(helado.precioVenta)}</strong>
+            PVP <strong className="text-app-text">{moneda(helado.precioVenta)}</strong>
           </span>
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-3">
+      <div className="mt-4 pt-3 border-t border-app-border space-y-3">
         {/* Selector de cantidad */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-white dark:bg-zinc-800">
+          <div className="flex items-center rounded-xl border border-app-border overflow-hidden bg-app-surface">
             <button
               type="button"
               aria-label="Restar uno"
               onClick={() => fijarCantidad(cantidadSegura - 1)}
               disabled={sinStock || cantidadSegura <= 1}
-              className="px-2.5 py-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-40"
+              className="px-2.5 py-2 text-app-muted hover:bg-app-surface-2 disabled:opacity-40"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -220,7 +220,7 @@ export function HeladoCard({
               value={cantidadSegura}
               disabled={sinStock}
               onChange={(e) => fijarCantidad(Number(e.target.value))}
-              className="w-14 py-2 bg-transparent text-center text-sm font-black text-zinc-900 dark:text-zinc-100 focus:outline-none disabled:opacity-40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-14 py-2 bg-transparent text-center text-sm font-black text-app-text focus:outline-none disabled:opacity-40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               aria-label="Cantidad a vender"
             />
             <button
@@ -228,7 +228,7 @@ export function HeladoCard({
               aria-label="Sumar uno"
               onClick={() => fijarCantidad(cantidadSegura + 1)}
               disabled={sinStock || cantidadSegura >= helado.stockActual}
-              className="px-2.5 py-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-40"
+              className="px-2.5 py-2 text-app-muted hover:bg-app-surface-2 disabled:opacity-40"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -243,8 +243,8 @@ export function HeladoCard({
                 disabled={sinStock || helado.stockActual < n}
                 className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition disabled:opacity-40 ${
                   cantidadSegura === n
-                    ? "bg-rose-500 text-white border-rose-500"
-                    : "bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                    ? "bg-brand text-brand-contrast border-brand"
+                    : "bg-app-surface text-app-text border-app-border hover:bg-app-surface-2"
                 }`}
               >
                 {n}
@@ -261,7 +261,7 @@ export function HeladoCard({
           <button
             onClick={() => vender(1)}
             disabled={sinStock || vendiendo}
-            className="py-2.5 px-3 rounded-2xl font-bold text-xs shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-1.5 bg-rose-500 hover:bg-rose-600 text-white active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="py-2.5 px-3 rounded-2xl font-bold text-xs shadow-md shadow-brand/20 transition-all flex items-center justify-center gap-1.5 bg-brand hover:bg-brand-hover text-brand-contrast active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ShoppingCart className="w-4 h-4" />
             {vendiendo ? "Registrando..." : sinStock ? "Agotado" : "Vender +1"}
@@ -270,7 +270,7 @@ export function HeladoCard({
             <button
               onClick={() => vender(cantidadSegura)}
               disabled={sinStock || vendiendo}
-              className="py-2.5 px-3 rounded-2xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-rose-500 dark:hover:bg-rose-500 dark:hover:text-white active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="py-2.5 px-3 rounded-2xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 bg-app-text text-app-bg hover:bg-brand hover:text-brand-contrast active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ShoppingCart className="w-4 h-4" />
               {vendiendo ? "..." : `Vender ${cantidadSegura}`}
@@ -281,7 +281,7 @@ export function HeladoCard({
         <button
           type="button"
           onClick={() => onAbrirPartida(helado)}
-          className="w-full py-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/10 transition flex items-center justify-center gap-1.5"
+          className="w-full py-2 rounded-xl border border-dashed border-app-border text-[11px] font-bold text-app-muted hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/10 transition flex items-center justify-center gap-1.5"
         >
           <PackagePlus className="w-3.5 h-3.5" />
           Ingresar nueva partida
@@ -294,7 +294,7 @@ export function HeladoCard({
           </div>
         )}
         {error && (
-          <div className="flex items-start gap-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+          <div className="flex items-start gap-1.5 text-[11px] font-semibold text-brand-ink">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             {error}
           </div>

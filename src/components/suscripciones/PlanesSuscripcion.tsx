@@ -68,9 +68,9 @@ export function PlanesSuscripcion() {
       <div className="flex items-end justify-between gap-4 sm:gap-6">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">
-            Planes Premium <span className="text-rose-500">●</span>
+            Planes Premium <span className="text-brand">●</span>
           </h2>
-          <p className="text-zinc-500 mt-1">
+          <p className="text-app-muted mt-1">
             Desbloqueá todas las funciones de PalitoMaster. Pago con Mercado Pago.
           </p>
           <p className="text-xs text-amber-700 dark:text-amber-300 mt-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-lg px-3 py-2 inline-block">
@@ -141,7 +141,7 @@ export function PlanesSuscripcion() {
       </div>
 
       {error && (
-        <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-800 text-sm">
+        <div className="bg-brand-soft border border-brand/30 rounded-xl p-4 text-brand-ink text-sm">
           {error}
         </div>
       )}
@@ -180,42 +180,42 @@ function PlanCard({
     <div
       className={`rounded-2xl border p-6 relative ${
         esMasVendido
-          ? "border-rose-500 bg-rose-50 dark:bg-rose-950/20 ring-1 ring-rose-500"
-          : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+          ? "border-brand bg-brand-soft ring-1 ring-brand"
+          : "border-app-border bg-app-surface"
       }`}
     >
       {esMasVendido && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-brand-contrast text-xs font-bold px-3 py-1 rounded-full">
           Más elegido
         </span>
       )}
       <div className="flex items-center gap-2 mb-4">
-        <span className={esMasVendido ? "text-rose-600 dark:text-rose-400" : "text-zinc-500 dark:text-zinc-400"}>{icono}</span>
-        <span className={`text-sm font-semibold ${esMasVendido ? "text-rose-700 dark:text-rose-300" : "text-zinc-500 dark:text-zinc-400"}`}>
+        <span className={esMasVendido ? "text-brand-ink" : "text-app-muted"}>{icono}</span>
+        <span className={`text-sm font-semibold ${esMasVendido ? "text-brand-ink" : "text-app-muted"}`}>
           {titulo}
         </span>
       </div>
       <div className="mb-6">
-        <span className={`text-3xl font-bold ${esMasVendido ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-900 dark:text-zinc-100"}`}>{new Intl.NumberFormat("es-AR", {
+        <span className={`text-3xl font-bold ${esMasVendido ? "text-app-text" : "text-app-text"}`}>{new Intl.NumberFormat("es-AR", {
           style: "currency",
           currency: "ARS",
           maximumFractionDigits: 0,
         }).format(precio)}</span>
-        <span className="text-xs text-zinc-500 dark:text-zinc-400"> / período</span>
+        <span className="text-xs text-app-muted"> / período</span>
       </div>
-      <p className={`text-xs mb-6 ${esMasVendido ? "text-zinc-600 dark:text-zinc-300" : "text-zinc-500 dark:text-zinc-400"}`}>
+      <p className={`text-xs mb-6 ${esMasVendido ? "text-app-text" : "text-app-muted"}`}>
         {descripcion}
       </p>
-      <p className={`text-[11px] mb-6 ${esMasVendido ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-400"}`}>{beneficio}</p>
+      <p className={`text-[11px] mb-6 ${esMasVendido ? "text-app-muted" : "text-app-muted"}`}>{beneficio}</p>
       <button
         onClick={() => onSuscribirse(clave as "mensual" | "trimestral" | "anual")}
         disabled={loading || esGratis || bloqueado}
         className={`w-full py-3 rounded-xl font-bold text-sm transition ${
           esGratis || bloqueado
-            ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed"
+            ? "bg-app-surface-2 text-app-muted cursor-not-allowed"
             : esMasVendido
-            ? "bg-rose-500 text-white hover:bg-rose-600 shadow-lg shadow-rose-500/30"
-            : "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+            ? "bg-brand text-brand-contrast hover:bg-brand-hover shadow-lg shadow-brand/30"
+            : "bg-app-surface-2 text-app-text hover:bg-app-surface-2"
         }`}
       >
         {esGratis ? (

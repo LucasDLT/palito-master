@@ -7,8 +7,8 @@ import { fechaHora, moneda } from "@/lib/format";
 const ESTADO_COLOR: Record<string, string> = {
   pendiente: "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200",
   aprobado: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200",
-  rechazado: "bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-200",
-  reembolsado: "bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200",
+  rechazado: "bg-brand-soft text-brand-ink-ink",
+  reembolsado: "bg-app-surface-2 text-app-text",
 };
 
 export function HistorialPagos() {
@@ -28,8 +28,8 @@ export function HistorialPagos() {
     return (
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Historial de pagos</h2>
-        <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-8 text-center">
-          <p className="text-zinc-500">No tenés una suscripción activa.</p>
+        <div className="rounded-xl border border-dashed border-app-border bg-app-surface p-8 text-center">
+          <p className="text-app-muted">No tenés una suscripción activa.</p>
         </div>
       </section>
     );
@@ -39,39 +39,39 @@ export function HistorialPagos() {
     <section className="space-y-4">
       <h2 className="text-xl font-bold">Historial de pagos</h2>
       {cargandoPagos && (
-        <div className="animate-pulse h-24 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+        <div className="animate-pulse h-24 rounded-xl bg-app-surface-2" />
       )}
       {!cargandoPagos && pagos.length === 0 && (
-        <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-8 text-center">
-          <p className="text-zinc-500">No hay pagos registrados aún.</p>
+        <div className="rounded-xl border border-dashed border-app-border bg-app-surface p-8 text-center">
+          <p className="text-app-muted">No hay pagos registrados aún.</p>
         </div>
       )}
       {!cargandoPagos && pagos.length > 0 && (
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div className="rounded-xl border border-app-border bg-app-surface overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800">
-                <th className="px-4 py-3 text-left text-zinc-500 font-medium">
+              <tr className="border-b border-app-border bg-app-surface-2">
+                <th className="px-4 py-3 text-left text-app-muted font-medium">
                   Fecha
                 </th>
-                <th className="px-4 py-3 text-left text-zinc-500 font-medium">
+                <th className="px-4 py-3 text-left text-app-muted font-medium">
                   Monto
                 </th>
-                <th className="px-4 py-3 text-left text-zinc-500 font-medium">
+                <th className="px-4 py-3 text-left text-app-muted font-medium">
                   Estado
                 </th>
-                <th className="px-4 py-3 text-left text-zinc-500 font-medium">
+                <th className="px-4 py-3 text-left text-app-muted font-medium">
                   Referencia
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-700">
+            <tbody className="divide-y divide-app-border">
               {pagos.map((pago) => (
                 <tr key={pago.id}>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                  <td className="px-4 py-3 text-app-muted">
                     {fechaHora(pago.fecha)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-zinc-800 dark:text-zinc-200">
+                  <td className="px-4 py-3 font-mono text-app-text">
                     {moneda(pago.monto)}
                   </td>
                   <td className="px-4 py-3">
@@ -82,7 +82,7 @@ export function HistorialPagos() {
                         pago.estado.slice(1)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-zinc-500 dark:text-zinc-400">
+                  <td className="px-4 py-3 text-app-muted">
                     {pago.referenciaExterna ?? "—"}
                   </td>
                 </tr>

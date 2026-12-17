@@ -19,7 +19,7 @@ type Filtro = "todas" | "abiertas" | "archivadas" | "anuladas";
 function EtiquetaVenta({ venta }: { venta: Venta }) {
   if (venta.anulada) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-md bg-rose-100 dark:bg-rose-950/40 px-1.5 py-0.5 text-[9px] font-bold uppercase text-rose-700 dark:text-rose-300">
+      <span className="inline-flex items-center gap-0.5 rounded-md bg-brand-soft px-1.5 py-0.5 text-[9px] font-bold uppercase text-brand-ink">
         <Ban className="w-3 h-3" /> Anulada
       </span>
     );
@@ -80,17 +80,17 @@ export function DetalleVentas({
   const anuladas = ventas.filter((v) => v.anulada).length;
 
   return (
-    <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm p-5 sm:p-6">
+    <div className="rounded-3xl border border-app-border bg-app-surface shadow-sm p-5 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
           <span className="p-2.5 rounded-2xl bg-cyan-100 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
             <Receipt className="w-5 h-5" />
           </span>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-base sm:text-lg font-bold text-app-text">
               Historial de ventas
             </h2>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-app-muted">
               Abiertas, archivadas y anuladas · {ventas.length} en total
               {anuladas > 0 ? ` · ${anuladas} anuladas` : ""}
             </p>
@@ -126,8 +126,8 @@ export function DetalleVentas({
                   key={venta.id}
                   className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 ${
                     venta.anulada
-                      ? "border-rose-100 dark:border-rose-950/40 bg-rose-50/40 dark:bg-rose-950/10 opacity-70"
-                      : "border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30"
+                      ? "border-rose-200 bg-rose-50/40 dark:bg-rose-950/10 opacity-70"
+                      : "border-app-border bg-app-surface-2/60"
                   }`}
                 >
                   <span
@@ -145,16 +145,16 @@ export function DetalleVentas({
                     <div
                       className={`text-xs font-bold truncate ${
                         venta.anulada
-                          ? "text-zinc-500 line-through"
-                          : "text-zinc-900 dark:text-zinc-100"
+                          ? "text-app-muted line-through"
+                          : "text-app-text"
                       }`}
                     >
                       {venta.heladoNombre}
-                      <span className="ml-1.5 text-rose-500 font-black no-underline">
+                      <span className="ml-1.5 text-brand font-black no-underline">
                         ×{venta.cantidad}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-app-muted">
                       <span>{fechaHora(venta.fecha)}</span>
                       <span>· {moneda(venta.precioUnitario)} / u.</span>
                       {venta.asignaciones.length > 1 && (
@@ -170,8 +170,8 @@ export function DetalleVentas({
                     <div
                       className={`text-xs font-black ${
                         venta.anulada
-                          ? "text-zinc-400 line-through"
-                          : "text-zinc-900 dark:text-zinc-100"
+                          ? "text-app-muted line-through"
+                          : "text-app-text"
                       }`}
                     >
                       {moneda(venta.total)}
@@ -179,7 +179,7 @@ export function DetalleVentas({
                     <div
                       className={`text-[10px] font-semibold ${
                         venta.anulada
-                          ? "text-zinc-400"
+                          ? "text-app-muted"
                           : "text-emerald-600 dark:text-emerald-400"
                       }`}
                     >
@@ -193,7 +193,7 @@ export function DetalleVentas({
                       disabled={Boolean(venta.anulada)}
                       aria-label="Editar venta"
                       title="Editar venta"
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/30 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                      className="p-1.5 rounded-lg text-app-muted hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/30 disabled:opacity-30 disabled:cursor-not-allowed transition"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -203,7 +203,7 @@ export function DetalleVentas({
                       disabled={Boolean(venta.anulada)}
                       aria-label="Anular venta"
                       title="Anular venta"
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                      className="p-1.5 rounded-lg text-app-muted hover:text-brand-ink hover:bg-brand-soft disabled:opacity-30 disabled:cursor-not-allowed transition"
                     >
                       <Ban className="w-3.5 h-3.5" />
                     </button>
@@ -216,7 +216,7 @@ export function DetalleVentas({
           {filtradas.length > visibles && (
             <button
               onClick={() => setVisibles((v) => v + 20)}
-              className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 py-2 text-[11px] font-bold text-zinc-500 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+              className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-xl border border-app-border py-2 text-[11px] font-bold text-app-muted hover:bg-app-surface-2 transition"
             >
               <ChevronDown className="w-4 h-4" />
               Ver más ({filtradas.length - visibles} restantes)

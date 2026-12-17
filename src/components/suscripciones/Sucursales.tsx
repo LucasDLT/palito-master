@@ -87,15 +87,15 @@ export function Sucursales() {
   return (
     <section className="space-y-6">
       <RequierePremium>
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6">
+        <div className="rounded-2xl border border-app-border bg-app-surface p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h3 className="text-lg font-bold">Sucursales / Ubicaciones</h3>
-              <p className="text-zinc-500 text-sm">Gestioná múltiples puntos de venta. Solo Premium.</p>
+              <p className="text-app-muted text-sm">Gestioná múltiples puntos de venta. Solo Premium.</p>
             </div>
             <button
               onClick={handleAbrir}
-              className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-3 py-2 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition"
+              className="bg-app-surface-2 text-app-text px-3 py-2 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-app-surface-2 transition"
             >
               <Plus className="w-4 h-4" /> Nueva sucursal
             </button>
@@ -104,24 +104,24 @@ export function Sucursales() {
           <div className="space-y-3">
             {sucursales.length === 0 && (
               <div className="text-center py-8">
-                <Building2 className="w-8 h-8 mx-auto mb-2 text-zinc-400" />
-                <p className="text-sm text-zinc-500">No hay sucursales creadas.</p>
+                <Building2 className="w-8 h-8 mx-auto mb-2 text-app-muted" />
+                <p className="text-sm text-app-muted">No hay sucursales creadas.</p>
               </div>
             )}
 
             {sucursales.map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-100 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-app-border bg-app-surface"
               >
                 <div className="flex items-center gap-3 flex-1">
-                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-700 flex items-center justify-center">
-                    <Building2 className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                  <div className="w-8 h-8 rounded-lg bg-app-surface-2 flex items-center justify-center">
+                    <Building2 className="w-4 h-4 text-app-muted" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{s.nombre}</p>
+                    <p className="text-sm font-semibold text-app-text">{s.nombre}</p>
                     {s.ciudad || s.direccion ? (
-                      <p className="text-xs text-zinc-500">{[s.ciudad, s.direccion].filter(Boolean).join(" · ")}</p>
+                      <p className="text-xs text-app-muted">{[s.ciudad, s.direccion].filter(Boolean).join(" · ")}</p>
                     ) : null}
                   </div>
                 </div>
@@ -130,21 +130,21 @@ export function Sucursales() {
                     className={`px-2 py-1 rounded text-xs font-bold ${
                       s.activo
                         ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
-                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
+                        : "bg-app-surface-2 text-app-muted"
                     }`}
                   >
                     {s.activo ? "Activa" : "Inactiva"}
                   </span>
                   <button
                     onClick={() => handleToggleActivo(s.id)}
-                    className="p-1.5 rounded hover:bg-zinc-100 dark:hover:bg-zinc-700 transition text-zinc-500 text-xs"
+                    className="p-1.5 rounded hover:bg-app-surface-2 transition text-app-muted text-xs"
                     title={s.activo ? "Desactivar" : "Activar"}
                   >
                     {s.activo ? "Desactivar" : "Activar"}
                   </button>
                   <button
                     onClick={() => handleEliminar(s.id)}
-                    className="p-1.5 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 transition text-rose-500"
+                    className="p-1.5 rounded hover:bg-brand-soft transition text-brand-ink"
                     title="Eliminar"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -155,55 +155,55 @@ export function Sucursales() {
           </div>
 
           {abierto && (
-            <div className="mt-6 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5">
+            <div className="mt-6 rounded-xl border border-app-border bg-app-surface p-5">
               <form onSubmit={handleGuardar} className="space-y-3">
                 <div>
-                  <label className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-bold text-app-muted uppercase tracking-wider block mb-1">
                     Nombre de la sucursal
                   </label>
                   <input
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
                     placeholder="Ej: Sucursal Centro"
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-rose-500 outline-none transition"
+                    className="w-full px-3 py-2 rounded-lg border border-app-border bg-app-surface-2 text-app-text focus:ring-2 focus:ring-brand outline-none transition"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider block mb-1">
+                    <label className="text-xs font-bold text-app-muted uppercase tracking-wider block mb-1">
                       Dirección
                     </label>
                     <input
                       value={direccion}
                       onChange={(e) => setDireccion(e.target.value)}
                       placeholder="Calle y altura"
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-rose-500 outline-none transition"
+                      className="w-full px-3 py-2 rounded-lg border border-app-border bg-app-surface-2 text-app-text focus:ring-2 focus:ring-brand outline-none transition"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider block mb-1">
+                    <label className="text-xs font-bold text-app-muted uppercase tracking-wider block mb-1">
                       Ciudad
                     </label>
                     <input
                       value={ciudad}
                       onChange={(e) => setCiudad(e.target.value)}
                       placeholder="Ciudad"
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-rose-500 outline-none transition"
+                      className="w-full px-3 py-2 rounded-lg border border-app-border bg-app-surface-2 text-app-text focus:ring-2 focus:ring-brand outline-none transition"
                     />
                   </div>
                 </div>
-                {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+                {error && <p className="text-xs text-brand-ink">{error}</p>}
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={() => setAbierto(false)}
-                    className="px-4 py-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-sm font-medium"
+                    className="px-4 py-2 rounded-lg text-app-text hover:bg-app-surface-2 text-sm font-medium"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-lg bg-rose-500 text-white text-sm font-medium hover:bg-rose-600 transition"
+                    className="px-4 py-2 rounded-lg bg-brand text-brand-contrast text-sm font-medium hover:bg-brand-hover transition"
                   >
                     Guardar
                   </button>

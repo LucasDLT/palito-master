@@ -78,15 +78,15 @@ export function EditarVentaModal({
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 text-[11px] text-zinc-500">
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 px-3 py-2">
-            <span className="block text-[9px] uppercase font-bold text-zinc-400">
+        <div className="grid grid-cols-2 gap-3 text-[11px] text-app-muted">
+          <div className="rounded-xl border border-app-border bg-app-surface-2/60 px-3 py-2">
+            <span className="block text-[9px] uppercase font-bold text-app-muted">
               Registrada
             </span>
             {fechaHora(venta.fecha)}
           </div>
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 px-3 py-2">
-            <span className="block text-[9px] uppercase font-bold text-zinc-400">
+          <div className="rounded-xl border border-app-border bg-app-surface-2/60 px-3 py-2">
+            <span className="block text-[9px] uppercase font-bold text-app-muted">
               Estado
             </span>
             {venta.periodoId ? "Archivada" : "Abierta"}
@@ -96,7 +96,7 @@ export function EditarVentaModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               Cantidad
             </label>
             <input
@@ -105,10 +105,10 @@ export function EditarVentaModal({
               required
               value={cantidad}
               onChange={(e) => setCantidad(Number(e.target.value))}
-              className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-bold"
+              className="w-full px-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-bold"
             />
             {diferenciaUnidades !== 0 && (
-              <p className="text-[10px] mt-1 text-zinc-400">
+              <p className="text-[10px] mt-1 text-app-muted">
                 {diferenciaUnidades > 0
                   ? `Se toman ${diferenciaUnidades} u. adicionales por FIFO.`
                   : `Se devuelven ${Math.abs(diferenciaUnidades)} u. a sus partidas.`}
@@ -116,11 +116,11 @@ export function EditarVentaModal({
             )}
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               Precio unitario
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted font-bold text-sm">
                 $
               </span>
               <input
@@ -129,14 +129,14 @@ export function EditarVentaModal({
                 required
                 value={precioUnitario}
                 onChange={(e) => setPrecioUnitario(Number(e.target.value))}
-                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-bold"
+                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-bold"
               />
             </div>
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+          <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
             Fecha y hora
           </label>
           <input
@@ -144,20 +144,20 @@ export function EditarVentaModal({
             required
             value={fecha}
             onChange={(e) => setFecha(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-semibold"
+            className="w-full px-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-semibold"
           />
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-800 text-xs">
+        <div className="rounded-2xl border border-app-border divide-y divide-app-border text-xs">
           <div className="flex items-center justify-between px-3.5 py-2.5">
-            <span className="text-zinc-500">Total anterior</span>
-            <span className="font-bold text-zinc-600 dark:text-zinc-400">
+            <span className="text-app-muted">Total anterior</span>
+            <span className="font-bold text-app-muted">
               {moneda(venta.total)}
             </span>
           </div>
           <div className="flex items-center justify-between px-3.5 py-2.5">
-            <span className="text-zinc-500">Total nuevo</span>
-            <span className="font-black text-zinc-900 dark:text-zinc-100">
+            <span className="text-app-muted">Total nuevo</span>
+            <span className="font-black text-app-text">
               {moneda(total)}
             </span>
           </div>
@@ -174,7 +174,7 @@ export function EditarVentaModal({
         )}
 
         {error && (
-          <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
+          <div className="text-xs font-semibold text-brand-ink bg-brand-soft border border-brand/30 rounded-xl px-3 py-2">
             {error}
           </div>
         )}

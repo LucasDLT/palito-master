@@ -48,6 +48,15 @@ service cloud.firestore {
       allow create: if creaComoDuenio();
     }
 
+    // Personalización de colores: el doc id es el uid del dueño.
+    match /personalizacion/{ownerId} {
+      allow read: if signedIn() && request.auth.uid == ownerId;
+      allow create, update: if signedIn()
+        && request.auth.uid == ownerId
+        && request.resource.data.ownerId == ownerId;
+      allow delete: if false;
+    }
+
     // Suscripciones:
     // - el cliente puede crear su suscripción como pendiente+prueba (flujo pago) o activa+premiumGratis (whitelist en cliente)
     // - la activación por pago real la hace el servidor (Admin SDK/webhook), que bypassa reglas

@@ -36,17 +36,17 @@ export function RankingVentas({
   const maxValor = mejor ? mejor[orden] : 0;
 
   return (
-    <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm p-5 sm:p-6">
+    <div className="rounded-3xl border border-app-border bg-app-surface shadow-sm p-5 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
-          <span className="p-2.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 text-rose-500">
+          <span className="p-2.5 rounded-2xl bg-brand-soft text-brand-ink">
             <BarChart3 className="w-5 h-5" />
           </span>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-base sm:text-lg font-bold text-app-text">
               Qué se vendió
             </h2>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-app-muted">
               Ranking por unidades, ingresos o ganancia
             </p>
           </div>
@@ -69,13 +69,13 @@ export function RankingVentas({
       ) : (
         <>
           {mejor && (
-            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-gradient-to-r from-amber-50 to-rose-50 dark:from-amber-950/20 dark:to-rose-950/20 px-4 py-3">
+            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-gradient-to-r from-accent-soft to-brand-soft px-4 py-3">
               <Trophy className="w-6 h-6 text-amber-500 shrink-0" />
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
                   <Crown className="w-3 h-3" /> El más vendido del período
                 </div>
-                <div className="text-sm font-black text-zinc-900 dark:text-zinc-100 truncate">
+                <div className="text-sm font-black text-app-text truncate">
                   {mejor.nombre}
                 </div>
               </div>
@@ -83,7 +83,7 @@ export function RankingVentas({
                 <div className="text-lg font-black text-amber-600 dark:text-amber-400">
                   {numero(mejor.unidades)} u.
                 </div>
-                <div className="text-[10px] text-zinc-500">
+                <div className="text-[10px] text-app-muted">
                   {porcentaje(mejor.unidades, totalUnidades)}% del total
                 </div>
               </div>
@@ -97,7 +97,7 @@ export function RankingVentas({
               return (
                 <div
                   key={fila.heladoId}
-                  className="rounded-2xl border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 p-3"
+                  className="rounded-2xl border border-app-border bg-app-surface-2/60 p-3"
                 >
                   <div className="flex items-center gap-2.5">
                     <span
@@ -105,10 +105,10 @@ export function RankingVentas({
                         index === 0
                           ? "bg-amber-400 text-white"
                           : index === 1
-                          ? "bg-zinc-300 dark:bg-zinc-600 text-zinc-700 dark:text-zinc-200"
+                          ? "bg-zinc-300 dark:bg-zinc-600 text-app-text"
                           : index === 2
                           ? "bg-amber-700/70 text-white"
-                          : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400"
+                          : "bg-app-surface-2 text-app-muted"
                       }`}
                     >
                       {index + 1}
@@ -126,7 +126,7 @@ export function RankingVentas({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                        <span className="text-xs font-bold text-app-text truncate">
                           {fila.nombre}
                         </span>
                         <span
@@ -139,13 +139,13 @@ export function RankingVentas({
                           {fila.tipoBase}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-zinc-500 mt-1">
-                        <span className="font-bold text-zinc-700 dark:text-zinc-300">
+                      <div className="flex items-center gap-2 text-[11px] text-app-muted mt-1">
+                        <span className="font-bold text-app-text">
                           {numero(fila.unidades)} u.
                         </span>
-                        <span className="text-zinc-300 dark:text-zinc-600">•</span>
+                        <span className="text-app-muted">•</span>
                         <span>{moneda(fila.facturacion)}</span>
-                        <span className="text-zinc-300 dark:text-zinc-600">•</span>
+                        <span className="text-app-muted">•</span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                           +{moneda(fila.ganancia)}
                         </span>
@@ -157,10 +157,10 @@ export function RankingVentas({
                       />
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-xs font-black text-zinc-900 dark:text-zinc-100">
+                      <div className="text-xs font-black text-app-text">
                         {porcentaje(fila.unidades, totalUnidades)}%
                       </div>
-                      <div className="text-[9px] text-zinc-400 uppercase font-bold">
+                      <div className="text-[9px] text-app-muted uppercase font-bold">
                         del total
                       </div>
                     </div>

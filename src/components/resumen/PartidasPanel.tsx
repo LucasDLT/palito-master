@@ -25,7 +25,7 @@ function EstadoBadge({ estado }: { estado: Partida["estado"] }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 text-[9px] font-bold uppercase text-zinc-500">
+    <span className="inline-flex items-center gap-1 rounded-md bg-app-surface-2 px-1.5 py-0.5 text-[9px] font-bold uppercase text-app-muted">
       <PackageX className="w-3 h-3" /> Agotada
     </span>
   );
@@ -62,17 +62,17 @@ export function PartidasPanel({
   }, [partidas, filtro]);
 
   return (
-    <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm p-5 sm:p-6">
+    <div className="rounded-3xl border border-app-border bg-app-surface shadow-sm p-5 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
           <span className="p-2.5 rounded-2xl bg-indigo-100 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
             <Boxes className="w-5 h-5" />
           </span>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-base sm:text-lg font-bold text-app-text">
               Partidas y lotes
             </h2>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-app-muted">
               Remanentes, costos y recuperación por partida (FIFO)
             </p>
           </div>
@@ -98,7 +98,7 @@ export function PartidasPanel({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[720px]">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-400 font-semibold uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-app-border text-app-muted font-semibold uppercase tracking-wider text-[10px]">
                   <th className="py-2 px-2">Helado</th>
                   <th className="py-2 px-2">Ingreso</th>
                   <th className="py-2 px-2 text-center">Estado</th>
@@ -108,7 +108,7 @@ export function PartidasPanel({
                   <th className="py-2 px-2 text-right">Ganancia</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tbody className="divide-y divide-app-border">
                 {filtradas.map((p) => {
                   const helado = mapaHelados.get(p.heladoId);
                   const s = stats.get(p.id);
@@ -118,7 +118,7 @@ export function PartidasPanel({
                   return (
                     <tr
                       key={p.id}
-                      className="hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition"
+                      className="hover:bg-app-surface-2/30 transition"
                     >
                       <td className="py-2.5 px-2">
                         <div className="flex items-center gap-2">
@@ -133,24 +133,24 @@ export function PartidasPanel({
                           >
                             {helado?.icono ?? "🍦"}
                           </span>
-                          <span className="font-bold text-zinc-900 dark:text-zinc-100 max-w-[150px] truncate">
+                          <span className="font-bold text-app-text max-w-[150px] truncate">
                             {p.heladoNombre}
                           </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-2 text-zinc-500">
+                      <td className="py-2.5 px-2 text-app-muted">
                         {fechaCorta(p.fechaIngreso)}
                       </td>
                       <td className="py-2.5 px-2 text-center">
                         <EstadoBadge estado={p.estado} />
                       </td>
-                      <td className="py-2.5 px-2 text-center font-semibold text-zinc-700 dark:text-zinc-300">
+                      <td className="py-2.5 px-2 text-center font-semibold text-app-text">
                         {p.cantidadRemanente}
-                        <span className="text-zinc-400 font-normal">
+                        <span className="text-app-muted font-normal">
                           /{p.cantidadInicial}
                         </span>
                       </td>
-                      <td className="py-2.5 px-2 text-right text-zinc-600 dark:text-zinc-300">
+                      <td className="py-2.5 px-2 text-right text-app-text">
                         {moneda(p.costoTotal)}
                       </td>
                       <td className="py-2.5 px-2">
@@ -164,7 +164,7 @@ export function PartidasPanel({
                             className={`text-[10px] font-bold w-8 text-right ${
                               pct >= 100
                                 ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-zinc-500"
+                                : "text-app-muted"
                             }`}
                           >
                             {porcentaje(ingreso, p.costoTotal)}%
@@ -192,7 +192,7 @@ export function PartidasPanel({
               return (
                 <div
                   key={p.id}
-                  className="rounded-2xl border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 p-3"
+                  className="rounded-2xl border border-app-border bg-app-surface-2/60 p-3"
                 >
                   <div className="flex items-center gap-2">
                     <span
@@ -207,10 +207,10 @@ export function PartidasPanel({
                       {helado?.icono ?? "🍦"}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                      <div className="text-xs font-bold text-app-text truncate">
                         {p.heladoNombre}
                       </div>
-                      <div className="text-[10px] text-zinc-400">
+                      <div className="text-[10px] text-app-muted">
                         Ingresó {fechaCorta(p.fechaIngreso)}
                       </div>
                     </div>
@@ -218,27 +218,27 @@ export function PartidasPanel({
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 mt-2.5 text-center">
-                    <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 py-1.5">
-                      <div className="text-[9px] uppercase font-bold text-zinc-400">
+                    <div className="rounded-xl bg-app-surface border border-app-border py-1.5">
+                      <div className="text-[9px] uppercase font-bold text-app-muted">
                         Stock
                       </div>
-                      <div className="text-sm font-black text-zinc-800 dark:text-zinc-200">
+                      <div className="text-sm font-black text-app-text">
                         {p.cantidadRemanente}
-                        <span className="text-[9px] font-normal text-zinc-400">
+                        <span className="text-[9px] font-normal text-app-muted">
                           /{p.cantidadInicial}
                         </span>
                       </div>
                     </div>
-                    <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 py-1.5">
-                      <div className="text-[9px] uppercase font-bold text-zinc-400">
+                    <div className="rounded-xl bg-app-surface border border-app-border py-1.5">
+                      <div className="text-[9px] uppercase font-bold text-app-muted">
                         Inversión
                       </div>
-                      <div className="text-sm font-black text-zinc-800 dark:text-zinc-200">
+                      <div className="text-sm font-black text-app-text">
                         {moneda(p.costoTotal)}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 py-1.5">
-                      <div className="text-[9px] uppercase font-bold text-zinc-400">
+                    <div className="rounded-xl bg-app-surface border border-app-border py-1.5">
+                      <div className="text-[9px] uppercase font-bold text-app-muted">
                         Ganancia
                       </div>
                       <div className="text-sm font-black text-emerald-600 dark:text-emerald-400">
@@ -253,11 +253,11 @@ export function PartidasPanel({
                       color={pct >= 100 ? "emerald" : "amber"}
                       className="h-1.5"
                     />
-                    <span className="text-[10px] font-bold text-zinc-500 w-8 text-right">
+                    <span className="text-[10px] font-bold text-app-muted w-8 text-right">
                       {porcentaje(ingreso, p.costoTotal)}%
                     </span>
                   </div>
-                  <div className="text-[10px] text-zinc-400 mt-1">
+                  <div className="text-[10px] text-app-muted mt-1">
                     {numero(s?.unidades ?? 0)} u. vendidas de esta partida
                   </div>
                 </div>

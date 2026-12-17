@@ -51,7 +51,7 @@ export function AvisoPartidaModal({
               ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
               : remanente
               ? "bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
-              : "bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400"
+              : "bg-brand-soft text-brand-ink-ink"
           }`}
         >
           {activada ? (
@@ -88,7 +88,7 @@ export function AvisoPartidaModal({
         )
       }
     >
-      <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+      <p className="text-sm text-app-text leading-relaxed">
         {activada && (
           <>
             Se vendió la última unidad del remanente anterior. La nueva partida de{" "}

@@ -102,16 +102,16 @@ export function AuthBanner({ onLogin }: AuthBannerProps) {
       <div
         className={`rounded-2xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 text-xs sm:text-sm ${
           sessionDirty
-            ? "border-rose-200 dark:border-rose-900/40 bg-rose-50 dark:bg-rose-950/20"
-            : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60"
+            ? "border-brand/30 bg-brand-soft"
+            : "border-app-border bg-app-surface-2/60"
         }`}
       >
         <ShieldAlert
           className={`w-5 h-5 shrink-0 ${
-            sessionDirty ? "text-rose-500" : "text-zinc-400"
+            sessionDirty ? "text-brand" : "text-app-muted"
           }`}
         />
-        <div className="flex-1 text-zinc-700 dark:text-zinc-300 leading-snug">
+        <div className="flex-1 text-app-text leading-snug">
           {sessionDirty ? (
             <>
               <strong className="font-bold">Tenés cambios sin guardar.</strong> En
@@ -128,7 +128,7 @@ export function AuthBanner({ onLogin }: AuthBannerProps) {
         </div>
         <button
           onClick={onLogin}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 hover:bg-rose-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-500/20 shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand hover:bg-brand-hover px-3.5 py-2.5 text-xs font-bold text-brand-contrast shadow-md shadow-brand/20 shrink-0"
         >
           <LogIn className="w-4 h-4" />
           {sessionDirty ? "Guardar mis cambios" : "Iniciar sesión"}

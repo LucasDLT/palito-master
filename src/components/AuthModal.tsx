@@ -107,7 +107,7 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
       title={titulo}
       subtitle={motivo ?? "Guardá tus datos en la nube y accedé desde cualquier dispositivo."}
       icon={
-        <span className="p-2.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 text-rose-500">
+        <span className="p-2.5 rounded-2xl bg-brand-soft text-brand-ink">
           {modo === "registro" ? <UserPlus className="w-5 h-5" /> : <LogIn className="w-5 h-5" />}
         </span>
       }
@@ -133,18 +133,18 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
               ejecutar(() => signInGoogle(), undefined, () => onLoginExitoso?.())
             }
             disabled={cargando || !configured}
-            className="w-full flex items-center justify-center gap-2.5 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2.5 rounded-2xl border border-app-border bg-app-surface px-4 py-3 text-sm font-bold text-app-text hover:bg-app-surface-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Globe className="w-5 h-5 text-rose-500" />
+            <Globe className="w-5 h-5 text-brand" />
             Continuar con Google
           </button>
 
           <div className="flex items-center gap-3 my-4">
-            <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+            <div className="h-px flex-1 bg-app-surface-2" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-app-muted">
               o con email
             </span>
-            <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+            <div className="h-px flex-1 bg-app-surface-2" />
           </div>
         </>
       )}
@@ -152,7 +152,7 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
       <form onSubmit={handleSubmit} className="space-y-3">
         {modo === "registro" && (
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-zinc-500 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wide text-app-muted mb-1">
               Nombre
             </label>
             <input
@@ -161,17 +161,17 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
               onChange={(e) => setNombre(e.target.value)}
               placeholder="Tu nombre"
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wide text-zinc-500 mb-1">
+          <label className="block text-xs font-bold uppercase tracking-wide text-app-muted mb-1">
             Email
           </label>
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-app-muted" />
             <input
               type="email"
               value={email}
@@ -179,7 +179,7 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
               placeholder="tu@email.com"
               required
               autoComplete="email"
-              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
         </div>
@@ -187,21 +187,21 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
         {modo !== "reset" && (
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-bold uppercase tracking-wide text-zinc-500">
+              <label className="block text-xs font-bold uppercase tracking-wide text-app-muted">
                 Contraseña
               </label>
               {modo === "login" && (
                 <button
                   type="button"
                   onClick={() => cambiarModo("reset")}
-                  className="text-[11px] font-bold text-rose-500 hover:text-rose-600"
+                  className="text-[11px] font-bold text-brand hover:text-brand-ink"
                 >
                   ¿La olvidaste?
                 </button>
               )}
             </div>
             <div className="relative">
-              <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-app-muted" />
               <input
                 type="password"
                 value={password}
@@ -210,14 +210,14 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
                 required
                 minLength={6}
                 autoComplete={modo === "login" ? "current-password" : "new-password"}
-                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
           </div>
         )}
 
         {error && (
-          <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
+          <div className="text-xs font-semibold text-brand-ink bg-brand-soft border border-brand/30 rounded-xl px-3 py-2">
             {error}
           </div>
         )}
@@ -245,24 +245,24 @@ export function AuthModal({ open, onClose, motivo, onLoginExitoso }: AuthModalPr
         <button
           type="button"
           onClick={() => cambiarModo("login")}
-          className="mt-3 w-full text-center text-xs font-bold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+          className="mt-3 w-full text-center text-xs font-bold text-app-muted hover:text-app-text"
         >
           Volver a iniciar sesión
         </button>
       ) : !registroExitoso ? (
-        <div className="mt-4 text-center text-xs text-zinc-500">
+        <div className="mt-4 text-center text-xs text-app-muted">
           {modo === "login" ? "¿No tenés cuenta?" : "¿Ya tenés cuenta?"}{" "}
           <button
             type="button"
             onClick={() => cambiarModo(modo === "login" ? "registro" : "login")}
-            className="font-bold text-rose-500 hover:text-rose-600"
+            className="font-bold text-brand hover:text-brand-ink"
           >
             {modo === "login" ? "Crear una" : "Iniciar sesión"}
           </button>
         </div>
       ) : null}
 
-      <p className="mt-4 text-[11px] leading-relaxed text-zinc-400 text-center">
+      <p className="mt-4 text-[11px] leading-relaxed text-app-muted text-center">
         Los usuarios de Google no necesitan verificación. Las cuentas con email
         deben verificar su correo para guardar datos en la nube.
       </p>

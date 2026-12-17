@@ -162,7 +162,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-100 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 pb-20">
+    <div className="min-h-screen bg-app-bg text-app-text pb-20">
       <Header
         onCreate={() => setCrearAbierto(true)}
         onLogin={() => abrirAuth()}
@@ -188,19 +188,19 @@ export default function Home() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <h2 className="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
-                <ShoppingBasket className="w-5 h-5 text-rose-500" />
+                <ShoppingBasket className="w-5 h-5 text-brand" />
                 Punto de venta
-                <span className="text-[10px] bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[10px] bg-app-surface-2 text-app-muted px-2 py-0.5 rounded-full font-bold">
                   {helados.length} tipos
                 </span>
               </h2>
-              <p className="text-[11px] sm:text-xs text-zinc-400">
+              <p className="text-[11px] sm:text-xs text-app-muted">
                 Vendé de a 1 o varias unidades y controlá el stock de cada partida.
               </p>
             </div>
             <button
               onClick={() => setCrearAbierto(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-app-border bg-app-surface px-3 py-2 text-xs font-bold text-app-text hover:bg-app-surface-2 transition"
             >
               <PackagePlus className="w-4 h-4" />
               Agregar sabor
@@ -212,19 +212,19 @@ export default function Home() {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-80 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse"
+                  className="h-80 rounded-3xl border border-app-border bg-app-surface animate-pulse"
                 />
               ))}
             </div>
           ) : helados.length === 0 ? (
-            <div className="p-10 text-center bg-white dark:bg-zinc-900 rounded-3xl border border-dashed border-zinc-200 dark:border-zinc-800 space-y-3">
-              <IceCream2 className="w-10 h-10 mx-auto text-zinc-300 dark:text-zinc-700" />
-              <p className="text-sm text-zinc-500">
+            <div className="p-10 text-center bg-app-surface rounded-3xl border border-dashed border-app-border space-y-3">
+              <IceCream2 className="w-10 h-10 mx-auto text-app-muted" />
+              <p className="text-sm text-app-muted">
                 Todavía no creaste ningún helado.
               </p>
               <button
                 onClick={() => setCrearAbierto(true)}
-                className="px-4 py-2.5 bg-rose-500 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-500/20"
+                className="px-4 py-2.5 bg-brand text-brand-contrast rounded-xl text-xs font-bold shadow-md shadow-brand/20"
               >
                 Crear el primer helado
               </button>
@@ -245,7 +245,7 @@ export default function Home() {
           )}
 
           {mode === "guest" && !loading && helados.length > 0 && (
-            <p className="text-[10px] text-zinc-400 text-center">
+            <p className="text-[10px] text-app-muted text-center">
               Estás viendo datos de ejemplo. Podés vender y probar todo; los
               cambios se guardan al iniciar sesión.
             </p>
@@ -268,7 +268,7 @@ export default function Home() {
           />
         </section>
 
-        <footer className="pt-4 text-center text-[10px] text-zinc-400">
+        <footer className="pt-4 text-center text-[10px] text-app-muted">
           PalitoMaster · Moneda ARS · Zona horaria Argentina · Semana desde el
           lunes
         </footer>

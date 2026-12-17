@@ -111,7 +111,7 @@ export function ReiniciarPartidaModal({
         title="Reiniciar una partida"
         subtitle={helado.nombre}
         icon={
-          <span className="p-2.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 text-rose-500">
+          <span className="p-2.5 rounded-2xl bg-brand-soft text-brand-ink">
             <RotateCcw className="w-5 h-5" />
           </span>
         }
@@ -133,7 +133,7 @@ export function ReiniciarPartidaModal({
         }
       >
         <div className="space-y-4">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          <p className="text-xs text-app-muted leading-relaxed">
             Elegí la partida que querés devolver a su stock inicial. Se ajustan las
             ventas y estadísticas afectadas, y se recalculan los períodos cerrados
             que contengan esas ventas.
@@ -152,8 +152,8 @@ export function ReiniciarPartidaModal({
                     onClick={() => setSeleccionadaId(p.id)}
                     className={`w-full text-left rounded-2xl border p-3 transition ${
                       activa
-                        ? "border-rose-400 bg-rose-50/70 dark:bg-rose-950/20 ring-2 ring-rose-400/40"
-                        : "border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 hover:border-zinc-300 dark:hover:border-zinc-700"
+                        ? "border-brand bg-brand-soft/70 ring-2 ring-brand/40"
+                        : "border-app-border bg-app-surface-2/60 hover:border-app-border"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -163,23 +163,23 @@ export function ReiniciarPartidaModal({
                             ? "bg-emerald-500"
                             : p.estado === "en_espera"
                             ? "bg-amber-500"
-                            : "bg-zinc-400"
+                            : "bg-app-muted"
                         }`}
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                        <div className="text-xs font-bold text-app-text">
                           Partida #{index + 1} · Ingresó{" "}
                           {fechaCorta(p.fechaIngreso)}
                         </div>
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-[10px] text-app-muted">
                           {ESTADO_LABEL[p.estado]} · costo{" "}
                           {moneda(p.costoUnitario)} / u.
                         </div>
                       </div>
-                      <div className="text-right text-[10px] text-zinc-500 shrink-0">
+                      <div className="text-right text-[10px] text-app-muted shrink-0">
                         <div>
                           Stock:{" "}
-                          <strong className="text-zinc-800 dark:text-zinc-200">
+                          <strong className="text-app-text">
                             {p.cantidadRemanente}
                           </strong>
                           /{p.cantidadInicial}
@@ -194,9 +194,9 @@ export function ReiniciarPartidaModal({
           )}
 
           {seleccionada && (
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 p-3.5 space-y-2 text-[11px] text-zinc-600 dark:text-zinc-300">
-              <div className="flex items-center gap-1.5 font-bold text-zinc-800 dark:text-zinc-200">
-                <History className="w-3.5 h-3.5 text-rose-500" />
+            <div className="rounded-2xl border border-app-border bg-app-surface-2/60 p-3.5 space-y-2 text-[11px] text-app-text">
+              <div className="flex items-center gap-1.5 font-bold text-app-text">
+                <History className="w-3.5 h-3.5 text-brand" />
                 Qué va a pasar
               </div>
               <ul className="list-disc pl-4 space-y-1 leading-snug">

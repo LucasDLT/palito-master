@@ -76,26 +76,26 @@ export function ClimaWidget() {
   }, []);
 
   return (
-    <div className="flex items-center gap-2.5 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-md px-3 py-2 rounded-2xl border border-zinc-200 dark:border-zinc-700 shadow-sm text-sm">
+    <div className="flex items-center gap-2.5 bg-app-surface/80 backdrop-blur-md px-3 py-2 rounded-2xl border border-app-border shadow-sm text-sm">
       <div className="p-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
         <CloudSun className="w-5 h-5 animate-pulse" />
       </div>
 
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-zinc-100">
-          <Thermometer className="w-4 h-4 text-rose-500 shrink-0" />
+        <div className="flex items-center gap-1.5 font-bold text-app-text">
+          <Thermometer className="w-4 h-4 text-brand shrink-0" />
           <span>{clima.cargando ? "--" : `${clima.temperatura}°C`}</span>
-          <span className="hidden lg:inline text-xs font-normal text-zinc-500 dark:text-zinc-400 truncate">
+          <span className="hidden lg:inline text-xs font-normal text-app-muted truncate">
             • {clima.descripcion}
           </span>
         </div>
-        <div className="flex items-center gap-1 text-[11px] text-zinc-400">
+        <div className="flex items-center gap-1 text-[11px] text-app-muted">
           <MapPin className="w-3 h-3 shrink-0" />
           <span className="truncate max-w-[110px]">{clima.ciudad}</span>
           <button
             onClick={refrescar}
             title="Actualizar clima"
-            className="hover:text-zinc-600 dark:hover:text-zinc-200 ml-1 transition"
+            className="hover:text-app-text ml-1 transition"
           >
             <RefreshCw className={`w-3 h-3 ${clima.cargando ? "animate-spin" : ""}`} />
           </button>

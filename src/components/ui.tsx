@@ -65,18 +65,18 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`w-full ${TAMANOS[size]} max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl`}
+        className={`w-full ${TAMANOS[size]} max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-app-surface border border-app-border shadow-2xl`}
       >
         {(title || icon) && (
-          <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-zinc-100 dark:border-zinc-800 sticky top-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur z-10">
+          <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-app-border sticky top-0 bg-app-surface/95 backdrop-blur z-10">
             <div className="flex items-center gap-3 min-w-0">
               {icon && <div className="shrink-0">{icon}</div>}
               <div className="min-w-0">
-                <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 leading-tight">
+                <h2 className="text-lg font-bold text-app-text leading-tight">
                   {title}
                 </h2>
                 {subtitle && (
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  <p className="text-xs text-app-muted mt-0.5">
                     {subtitle}
                   </p>
                 )}
@@ -86,7 +86,7 @@ export function Modal({
               <button
                 onClick={onClose}
                 aria-label="Cerrar"
-                className="p-2 -mr-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0"
+                className="p-2 -mr-1 text-app-muted hover:text-app-text rounded-full hover:bg-app-surface-2 transition shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -97,7 +97,7 @@ export function Modal({
         <div className="px-5 sm:px-6 py-5">{children}</div>
 
         {footer && (
-          <div className="px-5 sm:px-6 py-4 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 sticky bottom-0">
+          <div className="px-5 sm:px-6 py-4 border-t border-app-border bg-app-surface-2/70 sticky bottom-0">
             {footer}
           </div>
         )}
@@ -112,11 +112,11 @@ type Variante = "primary" | "secondary" | "ghost" | "danger" | "success";
 
 const VARIANTES: Record<Variante, string> = {
   primary:
-    "bg-rose-500 hover:bg-rose-600 text-white shadow-md shadow-rose-500/25",
+    "bg-brand hover:bg-brand-hover text-brand-contrast shadow-md shadow-brand/25",
   secondary:
-    "bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700",
+    "bg-app-surface text-app-text border border-app-border hover:bg-app-surface-2",
   ghost:
-    "bg-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800",
+    "bg-transparent text-app-muted hover:text-app-text hover:bg-app-surface-2",
   danger: "bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/25",
   success:
     "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/25",
@@ -166,7 +166,7 @@ export function Segmentado<T extends string>({
 }) {
   return (
     <div
-      className={`inline-flex p-1 gap-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-2xl border border-zinc-200 dark:border-zinc-700 ${className}`}
+      className={`inline-flex p-1 gap-1 bg-app-surface-2 rounded-2xl border border-app-border ${className}`}
     >
       {opciones.map((op) => (
         <button
@@ -175,8 +175,8 @@ export function Segmentado<T extends string>({
           onClick={() => onChange(op.value)}
           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
             value === op.value
-              ? "bg-white dark:bg-zinc-700 text-rose-500 shadow-sm"
-              : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+              ? "bg-app-surface text-brand shadow-sm"
+              : "text-app-muted hover:text-app-text"
           }`}
         >
           {op.label}
@@ -200,13 +200,13 @@ export function BarraProgreso({
   const pct = Math.max(0, Math.min(100, valor));
   const colores: Record<string, string> = {
     emerald: "bg-emerald-500",
-    rose: "bg-rose-500",
+    rose: "bg-brand",
     amber: "bg-amber-500",
     cyan: "bg-cyan-500",
   };
   return (
     <div
-      className={`h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-700/60 overflow-hidden ${className}`}
+      className={`h-2 w-full rounded-full bg-app-surface-2 overflow-hidden ${className}`}
     >
       <div
         className={`h-full rounded-full ${colores[color]} transition-all duration-500`}
@@ -232,22 +232,22 @@ export function TarjetaKPI({
   acento?: "zinc" | "emerald" | "amber" | "cyan" | "rose" | "indigo";
 }) {
   const estilos: Record<string, string> = {
-    zinc: "bg-zinc-50 dark:bg-zinc-800/40 border-zinc-100 dark:border-zinc-800",
+    zinc: "bg-app-surface-2/40 border-app-border",
     emerald:
       "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40",
     amber:
       "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/40",
     cyan: "bg-cyan-50 dark:bg-cyan-950/20 border-cyan-200 dark:border-cyan-900/40",
-    rose: "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40",
+    rose: "bg-brand-soft border-brand/30",
     indigo:
       "bg-indigo-50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-900/40",
   };
   const textos: Record<string, string> = {
-    zinc: "text-zinc-500 dark:text-zinc-400",
+    zinc: "text-app-muted",
     emerald: "text-emerald-700 dark:text-emerald-400",
     amber: "text-amber-700 dark:text-amber-400",
     cyan: "text-cyan-700 dark:text-cyan-400",
-    rose: "text-rose-700 dark:text-rose-400",
+    rose: "text-brand-ink",
     indigo: "text-indigo-700 dark:text-indigo-400",
   };
 
@@ -259,11 +259,11 @@ export function TarjetaKPI({
         {icono}
         <span>{titulo}</span>
       </div>
-      <div className="text-2xl font-black text-zinc-900 dark:text-zinc-100 leading-tight">
+      <div className="text-2xl font-black text-app-text leading-tight">
         {valor}
       </div>
       {detalle && (
-        <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+        <div className="text-[11px] text-app-muted mt-0.5">
           {detalle}
         </div>
       )}
@@ -281,7 +281,7 @@ export function EstadoVacio({
   icono?: React.ReactNode;
 }) {
   return (
-    <div className="p-8 text-center bg-zinc-50 dark:bg-zinc-800/20 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 text-zinc-400 text-sm flex flex-col items-center gap-2">
+    <div className="p-8 text-center bg-app-surface-2/20 rounded-2xl border border-dashed border-app-border text-app-muted text-sm flex flex-col items-center gap-2">
       {icono}
       {children}
     </div>
@@ -380,13 +380,13 @@ export function ConfirmDialog({
         </div>
       }
     >
-      <div className="space-y-4 text-sm text-zinc-600 dark:text-zinc-300">
+      <div className="space-y-4 text-sm text-app-text">
         <div>{description}</div>
 
         {palabraConfirmacion && (
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-zinc-500 mb-1.5">
-              Escribí <span className="text-rose-500">{palabraConfirmacion}</span>{" "}
+            <label className="block text-xs font-bold uppercase tracking-wide text-app-muted mb-1.5">
+              Escribí <span className="text-brand">{palabraConfirmacion}</span>{" "}
               para confirmar
             </label>
             <input
@@ -395,7 +395,7 @@ export function ConfirmDialog({
               onChange={(e) => setTexto(e.target.value)}
               placeholder={palabraConfirmacion}
               autoFocus
-              className="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="w-full px-3 py-2 rounded-xl border border-app-border bg-app-surface font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
         )}

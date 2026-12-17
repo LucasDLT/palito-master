@@ -70,31 +70,31 @@ export function AgregarPartidaModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800 p-3">
-            <span className="text-[10px] uppercase font-bold tracking-wide text-zinc-400 block">
+          <div className="rounded-2xl bg-app-surface-2/50 border border-app-border p-3">
+            <span className="text-[10px] uppercase font-bold tracking-wide text-app-muted block">
               Stock actual
             </span>
-            <span className="text-xl font-black text-zinc-900 dark:text-zinc-100">
+            <span className="text-xl font-black text-app-text">
               {helado.stockActual} u.
             </span>
-            <span className="block text-[10px] text-zinc-400 mt-0.5">
+            <span className="block text-[10px] text-app-muted mt-0.5">
               {remanente} u. de partidas abiertas
             </span>
           </div>
-          <div className="rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800 p-3">
-            <span className="text-[10px] uppercase font-bold tracking-wide text-zinc-400 block">
+          <div className="rounded-2xl bg-app-surface-2/50 border border-app-border p-3">
+            <span className="text-[10px] uppercase font-bold tracking-wide text-app-muted block">
               Precio de venta
             </span>
-            <span className="text-xl font-black text-zinc-900 dark:text-zinc-100">
+            <span className="text-xl font-black text-app-text">
               {moneda(helado.precioVenta)}
             </span>
-            <span className="block text-[10px] text-zinc-400 mt-0.5">por unidad</span>
+            <span className="block text-[10px] text-app-muted mt-0.5">por unidad</span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               Cantidad comprada
             </label>
             <input
@@ -103,15 +103,15 @@ export function AgregarPartidaModal({
               required
               value={cantidad}
               onChange={(e) => setCantidad(Number(e.target.value))}
-              className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-bold"
+              className="w-full px-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-bold"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               Costo unitario
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted font-bold text-sm">
                 $
               </span>
               <input
@@ -120,21 +120,21 @@ export function AgregarPartidaModal({
                 required
                 value={costoUnitario}
                 onChange={(e) => setCostoUnitario(Number(e.target.value))}
-                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-bold"
+                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-bold"
               />
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-800 text-xs">
+        <div className="rounded-2xl border border-app-border divide-y divide-app-border text-xs">
           <div className="flex items-center justify-between px-3.5 py-2.5">
-            <span className="text-zinc-500">Inversión de la partida</span>
-            <span className="font-black text-zinc-900 dark:text-zinc-100">
+            <span className="text-app-muted">Inversión de la partida</span>
+            <span className="font-black text-app-text">
               {moneda(inversion)}
             </span>
           </div>
           <div className="flex items-center justify-between px-3.5 py-2.5">
-            <span className="text-zinc-500 flex items-center gap-1">
+            <span className="text-app-muted flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-500" /> Ganancia estimada
             </span>
             <span className="font-black text-emerald-600 dark:text-emerald-400">
@@ -163,7 +163,7 @@ export function AgregarPartidaModal({
         )}
 
         {error && (
-          <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
+          <div className="text-xs font-semibold text-brand-ink bg-brand-soft border border-brand/30 rounded-xl px-3 py-2">
             {error}
           </div>
         )}

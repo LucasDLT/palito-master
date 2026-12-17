@@ -25,7 +25,7 @@ export function AlertasStock() {
           <div className="flex items-center gap-3 mb-4">
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                hay ? "bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400" : "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
+                hay ? "bg-brand-soft text-brand-ink-ink" : "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
               }`}
             >
               {hay ? <AlertTriangle className="w-5 h-5" /> : <PackageCheck className="w-5 h-5" />}
@@ -34,7 +34,7 @@ export function AlertasStock() {
               <h3 className="text-lg font-bold">
                 {hay ? "Alertas de stock bajo" : "Stock bajo control"}
               </h3>
-              <p className="text-zinc-500 text-sm">
+              <p className="text-app-muted text-sm">
                 {mensajeAlertaStock(total)}
               </p>
             </div>
@@ -47,23 +47,23 @@ export function AlertasStock() {
             </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+              <p className="text-xs font-bold text-app-muted uppercase tracking-wider">
                 Helados que necesitan reponer:
               </p>
               {stockBajo.map((h) => (
                 <div
                   key={h.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-100 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-app-border bg-app-surface"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-700 flex items-center justify-center text-[10px] font-bold">
+                    <div className="w-8 h-8 rounded-full bg-app-surface-2 flex items-center justify-center text-[10px] font-bold">
                       {h.nombre.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      <p className="text-sm font-semibold text-app-text">
                         {h.nombre}
                       </p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-app-muted">
                         Stock actual: {h.stockActual} · Umbral: {h.umbralAlerta}
                       </p>
                     </div>
@@ -71,7 +71,7 @@ export function AlertasStock() {
                   <span
                     className={`px-2 py-1 rounded text-xs font-bold ${
                       h.stockActual === 0
-                        ? "bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400"
+                        ? "bg-brand-soft text-brand-ink-ink"
                         : "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
                     }`}
                   >

@@ -186,7 +186,7 @@ export function CrearHeladoModal({
           : "Definí el sabor, los precios y la primera partida."
       }
       icon={
-        <span className="p-2.5 rounded-2xl bg-rose-100 dark:bg-rose-950/40 text-rose-500">
+        <span className="p-2.5 rounded-2xl bg-brand-soft text-brand-ink">
           {esEdicion ? (
             <Save className="w-5 h-5" />
           ) : (
@@ -197,9 +197,9 @@ export function CrearHeladoModal({
       size="2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-center bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-700">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-center bg-app-surface-2/50 p-4 rounded-2xl border border-app-border">
           <div className="flex flex-col items-center justify-center">
-            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
+            <span className="text-[10px] font-bold text-app-muted uppercase tracking-wider mb-2">
               Vista previa
             </span>
             <PaletaPreview colores={colores} icono={icono} tamaño="lg" />
@@ -207,7 +207,7 @@ export function CrearHeladoModal({
 
           <div className="sm:col-span-2 space-y-3">
             <div>
-              <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
                 Nombre del helado
               </label>
               <input
@@ -216,12 +216,12 @@ export function CrearHeladoModal({
                 placeholder="Ej.: Agua manzana verde"
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
                 Base
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -231,7 +231,7 @@ export function CrearHeladoModal({
                   className={`py-2 px-3 text-xs font-bold rounded-xl border transition ${
                     tipoBase === "agua"
                       ? "bg-cyan-500 text-white border-cyan-500 shadow-md shadow-cyan-500/20"
-                      : "bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
+                      : "bg-app-surface text-app-muted border-app-border"
                   }`}
                 >
                   💧 A base de agua
@@ -242,7 +242,7 @@ export function CrearHeladoModal({
                   className={`py-2 px-3 text-xs font-bold rounded-xl border transition ${
                     tipoBase === "crema"
                       ? "bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-500/20"
-                      : "bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
+                      : "bg-app-surface text-app-muted border-app-border"
                   }`}
                 >
                   🥛 A base de crema
@@ -254,10 +254,10 @@ export function CrearHeladoModal({
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-app-muted uppercase tracking-wider">
               Colores (hasta 3 para hacer capas)
             </label>
-            <span className="text-[11px] text-zinc-400">{colores.length}/3</span>
+            <span className="text-[11px] text-app-muted">{colores.length}/3</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {PALETA_COLORES.map((c) => {
@@ -269,15 +269,15 @@ export function CrearHeladoModal({
                   onClick={() => toggleColor(c.hex)}
                   className={`h-8 px-2.5 rounded-xl flex items-center gap-1.5 text-[11px] font-medium border transition-all ${
                     seleccionado
-                      ? "ring-2 ring-rose-500 border-rose-500 shadow-sm"
-                      : "border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                      ? "ring-2 ring-brand border-brand shadow-sm"
+                      : "border-app-border hover:bg-app-surface-2"
                   }`}
                 >
                   <span
                     className="w-3.5 h-3.5 rounded-full border border-black/10"
                     style={{ backgroundColor: c.hex }}
                   />
-                  <span className="text-zinc-700 dark:text-zinc-300">{c.nombre}</span>
+                  <span className="text-app-text">{c.nombre}</span>
                 </button>
               );
             })}
@@ -285,7 +285,7 @@ export function CrearHeladoModal({
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
+          <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1.5">
             Emoji del sabor
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -296,8 +296,8 @@ export function CrearHeladoModal({
                 onClick={() => setIcono(emoji)}
                 className={`text-lg p-1.5 rounded-xl border transition ${
                   icono === emoji
-                    ? "bg-rose-50 dark:bg-rose-950/40 border-rose-500 scale-105 shadow-sm"
-                    : "bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                    ? "bg-brand-soft border-brand scale-105 shadow-sm"
+                    : "bg-app-surface border-app-border hover:bg-app-surface-2"
                 }`}
               >
                 {emoji}
@@ -306,13 +306,13 @@ export function CrearHeladoModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-app-border">
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               Costo proveedor / u.
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted font-bold text-sm">
                 $
               </span>
               <input
@@ -322,16 +322,16 @@ export function CrearHeladoModal({
                 required
                 value={precioCosto}
                 onChange={(e) => setPrecioCosto(Number(e.target.value))}
-                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-semibold"
+                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-semibold"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               Precio de venta
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted font-bold text-sm">
                 $
               </span>
               <input
@@ -341,12 +341,12 @@ export function CrearHeladoModal({
                 required
                 value={precioVenta}
                 onChange={(e) => setPrecioVenta(Number(e.target.value))}
-                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-semibold"
+                className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-semibold"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               {esEdicion
                 ? `Unidades de la partida en curso${
                     partidaActual ? ` (${partidaActual.cantidadRemanente} en stock)` : ""
@@ -359,16 +359,16 @@ export function CrearHeladoModal({
               required
               value={cantidadInicial}
               onChange={(e) => setCantidadInicial(Number(e.target.value))}
-              className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-semibold"
+              className="w-full px-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-semibold"
             />
             {esEdicion && vendidasPartida > 0 && (
-              <p className="text-[10px] text-zinc-400 mt-1">
+              <p className="text-[10px] text-app-muted mt-1">
                 Ya vendió {vendidasPartida} u. como mínimo.
               </p>
             )}
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-app-muted uppercase tracking-wider mb-1">
               Avisar con menos de
             </label>
             <input
@@ -377,7 +377,7 @@ export function CrearHeladoModal({
               required
               value={umbralAlerta}
               onChange={(e) => setUmbralAlerta(Number(e.target.value))}
-              className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm font-semibold"
+              className="w-full px-3 py-2.5 rounded-xl border border-app-border bg-app-surface text-sm font-semibold"
             />
           </div>
         </div>
@@ -452,7 +452,7 @@ export function CrearHeladoModal({
               type="button"
               onClick={() => setConfirmandoPrecio(false)}
               disabled={guardando}
-              className="text-[11px] font-bold text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+              className="text-[11px] font-bold text-app-muted hover:text-app-text"
             >
               Volver a editar
             </button>
@@ -460,7 +460,7 @@ export function CrearHeladoModal({
         )}
 
         {error && (
-          <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
+          <div className="text-xs font-semibold text-brand-ink bg-brand-soft border border-brand/30 rounded-xl px-3 py-2">
             {error}
           </div>
         )}

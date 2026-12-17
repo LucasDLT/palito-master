@@ -1,102 +1,145 @@
 "use client";
 
-import { useState } from "react";
-import { Download, CloudUpload, Save } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { Crown, Download, FileText, Loader2, Lock } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useAppStore } from "@/lib/app-store";
-import {
-  construirRespaldo,
-  descargarRespaldo,
-  validarRespaldo,
-  resumenRespaldo,
-} from "@/lib/exportar-sesion";
-import { RequierePremium } from "./RequierePremium";
+import { useAuth } from "@/lib/auth";
+import { descargarInformePdf } from "@/lib/informe-pdf";
+import { useColoresApp } from "@/lib/personalizacion";
+import { useRequierePremium } from "@/lib/premium";
+import { Boton, Toasts, type ToastItem, type ToastTipo } from "@/components/ui";
 
 export function ExportarSesion() {
-  const { helados, partidas, ventas, eventos, periodos, prepararImportacion, mode } = useAppStore();
-  const [resumen, setResumen] = useState<ReturnType<typeof resumenRespaldo> | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [archivoOk, setArchivoOk] = useState(false);
+  const router = useRouter();
+  const { user } = useAuth();
+  const { helados, partidas, ventas, eventos, periodos } = useAppStore();
+  const { colores } = useColoresApp();
+  const { tieneAcceso, loading: cargandoAcceso } = useRequierePremium();
 
-  const handleExportar = () => {
-    const json = construirRespaldo({ helados, partidas, ventas, eventos, periodos });
-    descargarRespaldo(json);
-  };
+  const [opcion, setOpcion] = useState("actual");
+  const [generando, setGenerando] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const handleArchivoSeleccionado = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
-    setError(null);
-    setResumen(null);
-    setArchivoOk(false);
-    if (!file) return;
+  const pushToast = useCallback((mensaje: string, tipo: ToastTipo = "success") => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev, { id, mensaje, tipo }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4500);
+  }, []);
 
-    const lector = new FileReader();
-    lector.onload = (ev) => {
-      const texto = String(ev.target?.result ?? "");
-      const resultado = validarRespaldo(texto);
-      if (!resultado.valido || !resultado.estado) {
-        setError(resultado.error ?? "Archivo inválido.");
-        return;
-      }
-      setResumen(resumenRespaldo(resultado.estado));
-      setArchivoOk(true);
-      // deja lista la importación; el modal global de la app la confirma
-      prepararImportacion(resultado.estado);
-    };
-    lector.readAsText(file);
-    e.target.value = "";
-  };
+  const periodosOrdenados = useMemo(
+    () => [...periodos].sort((a, b) => b.fechaCierre.localeCompare(a.fechaCierre)),
+    [periodos]
+  );
+  const ultimoPeriodo = periodosOrdenados[0] ?? null;
+
+  const periodoSeleccionado = useMemo(() => {
+    if (!tieneAcceso) return ultimoPeriodo;
+    if (opcion === "actual") return null;
+    return periodos.find((p) => p.id === opcion) ?? null;
+  }, [tieneAcceso, ultimoPeriodo, opcion, periodos]);
+
+  const etiquetaPeriodo = periodoSeleccionado
+    ? `${periodoSeleccionado.nombre} · ${periodoSeleccionado.detalle.length} sabores`
+    : "Estado actual (en vivo)";
+
+  const handleDescargar = useCallback(async () => {
+    setGenerando(true);
+    pushToast("Generando informe PDF…", "info");
+    try {
+      await descargarInformePdf({
+        estado: { helados, partidas, ventas, eventos, periodos },
+        periodo: periodoSeleccionado,
+        colores,
+        owner: { email: user?.email, nombre: user?.displayName },
+      });
+      pushToast("Informe PDF descargado.", "success");
+    } catch {
+      pushToast("No se pudo generar el PDF. Intentá de nuevo.", "error");
+    } finally {
+      setGenerando(false);
+    }
+  }, [
+    colores,
+    eventos,
+    helados,
+    partidas,
+    periodoSeleccionado,
+    periodos,
+    pushToast,
+    user,
+    ventas,
+  ]);
 
   return (
     <section className="space-y-6">
-      <RequierePremium>
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="text-lg font-bold">Exportar / Importar sesión</h3>
-              <p className="text-zinc-500 text-sm">
-                Descargá un respaldo con todos tus helados, partidas, ventas y períodos. Solo disponible en plan Premium.
-              </p>
-              {mode !== "cloud" && (
-                <p className="text-amber-600 text-xs mt-1">Para importar en la nube necesitás iniciar sesión y tener el correo verificado.</p>
-              )}
-            </div>
-            <Save className="w-6 h-6 text-zinc-500" />
+      <div className="rounded-2xl border border-app-border bg-app-surface p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-lg font-bold">Descargar informe</h3>
+            <p className="text-app-muted text-sm">
+              Un PDF con resumen, tablas y los colores de tu app. Listo para
+              imprimir o compartir.
+            </p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button
-              onClick={handleExportar}
-              className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition"
-            >
-              <Download className="w-4 h-4" /> Exportar respaldo
-            </button>
-            <label className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition cursor-pointer">
-              <CloudUpload className="w-4 h-4" /> Importar respaldo
-              <input type="file" accept=".json" className="hidden" onChange={handleArchivoSeleccionado} />
-            </label>
-          </div>
-
-          {resumen && (
-            <div className="mt-4 p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-              <h4 className="text-sm font-bold text-blue-800 dark:text-blue-300 mb-2">Archivo válido</h4>
-              <ul className="text-xs text-blue-700 dark:text-blue-400 space-y-1">
-                <li>• Helados: {resumen.helados}</li>
-                <li>• Partidas: {resumen.partidas}</li>
-                <li>• Ventas: {resumen.ventas}</li>
-                <li>• Eventos: {resumen.eventos}</li>
-                <li>• Períodos: {resumen.periodos}</li>
-              </ul>
-              {archivoOk && <p className="mt-2 text-xs text-blue-700 dark:text-blue-300">Confirmá la importación en el aviso que apareció en pantalla.</p>}
-            </div>
-          )}
-
-          {error && (
-            <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-sm">
-              {error}
-            </div>
-          )}
+          <FileText className="w-6 h-6 text-app-muted shrink-0" />
         </div>
-      </RequierePremium>
+
+        {cargandoAcceso ? (
+          <div className="flex items-center gap-2 text-xs font-semibold text-app-muted mb-4">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" /> Cargando opciones…
+          </div>
+        ) : tieneAcceso ? (
+          <div className="mb-5">
+            <label
+              htmlFor="periodo-informe"
+              className="block text-sm font-medium text-app-text mb-2"
+            >
+              Período a incluir
+            </label>
+            <select
+              id="periodo-informe"
+              value={opcion}
+              onChange={(e) => setOpcion(e.target.value)}
+              className="w-full rounded-xl border border-app-border bg-app-surface px-3 py-2.5 text-sm font-semibold text-app-text outline-none focus:ring-2 focus:ring-brand"
+            >
+              <option value="actual">Estado actual (en vivo)</option>
+              {periodosOrdenados.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre} · hasta {new Date(p.fechaCierre).toLocaleDateString("es-AR")}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div className="mb-5 rounded-xl border border-brand/30 bg-brand-soft px-3 py-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Lock className="w-4 h-4 text-brand-ink shrink-0" />
+            <span className="text-xs font-bold text-brand-ink">
+              Informe del último período: {etiquetaPeriodo}
+            </span>
+            <button
+              type="button"
+              onClick={() => router.push("/suscripciones")}
+              className="inline-flex items-center gap-1 text-xs font-bold text-brand-ink hover:underline"
+            >
+              <Crown className="w-3.5 h-3.5" /> Elegí cualquier período con Premium
+            </button>
+          </div>
+        )}
+
+        <Boton
+          onClick={() => void handleDescargar()}
+          cargando={generando}
+          className="w-full sm:w-auto"
+        >
+          {!generando && <Download className="w-4 h-4" />}
+          Descargar informe PDF
+        </Boton>
+      </div>
+
+      <Toasts toasts={toasts} />
     </section>
   );
 }
