@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "firebase:rules:deploy": "npx firebase-tools deploy --only firestore:rules",
+    "superadmin:claim": "node --env-file=.env.local scripts/set-superadmin.cjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
