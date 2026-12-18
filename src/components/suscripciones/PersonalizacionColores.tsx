@@ -157,7 +157,7 @@ export function PersonalizacionColores() {
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 text-xs font-semibold rounded-xl border border-brand/30 bg-brand-soft text-brand-ink-ink px-3 py-2"
+                className="flex items-start gap-2 text-xs font-semibold rounded-xl border border-brand/30 bg-brand-soft text-brand-ink px-3 py-2"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>

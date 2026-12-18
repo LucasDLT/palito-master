@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Info,
+  X,
+  XCircle,
+} from "lucide-react";
 
 /* ---------------------------- Modal genérico ---------------------------- */
 
@@ -142,6 +150,37 @@ export function Boton({
         <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
       )}
       {children}
+    </button>
+  );
+}
+
+/* ----------------------------- Botón volver ------------------------------ */
+
+export function BotonVolver({
+  label = "Volver",
+  href,
+  onClick,
+  className = "",
+}: {
+  label?: React.ReactNode;
+  /** Si se indica, navega a esta ruta en lugar de volver al historial. */
+  href?: string;
+  onClick?: () => void;
+  className?: string;
+}) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (onClick) onClick();
+        else if (href) router.push(href);
+        else router.back();
+      }}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-app-muted hover:text-app-text hover:bg-app-surface-2 transition ${className}`}
+    >
+      <ArrowLeft className="w-4 h-4 shrink-0" />
+      <span>{label}</span>
     </button>
   );
 }

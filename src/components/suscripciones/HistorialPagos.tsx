@@ -7,7 +7,7 @@ import { fechaHora, moneda } from "@/lib/format";
 const ESTADO_COLOR: Record<string, string> = {
   pendiente: "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200",
   aprobado: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200",
-  rechazado: "bg-brand-soft text-brand-ink-ink",
+  rechazado: "bg-brand-soft text-brand-ink",
   reembolsado: "bg-app-surface-2 text-app-text",
 };
 

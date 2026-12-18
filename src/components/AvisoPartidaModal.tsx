@@ -51,7 +51,7 @@ export function AvisoPartidaModal({
               ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
               : remanente
               ? "bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
-              : "bg-brand-soft text-brand-ink-ink"
+              : "bg-brand-soft text-brand-ink"
           }`}
         >
           {activada ? (

@@ -124,7 +124,7 @@ export function Header({ onCreate, onLogin }: HeaderProps) {
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-soft text-brand-ink-ink text-xs font-black flex items-center justify-center">
+                  <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-soft text-brand-ink text-xs font-black flex items-center justify-center">
                     {iniciales(user.displayName ?? "", user.email)}
                   </span>
                 )}
@@ -145,7 +145,7 @@ export function Header({ onCreate, onLogin }: HeaderProps) {
                   />
                   <div className="absolute right-0 mt-2 w-72 z-50 rounded-2xl border border-app-border bg-app-surface shadow-2xl p-3 space-y-2">
                     <div className="flex items-center gap-2.5 px-1 pb-2 border-b border-app-border">
-                      <span className="w-9 h-9 rounded-full bg-brand-soft text-brand-ink-ink text-xs font-black flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-full bg-brand-soft text-brand-ink text-xs font-black flex items-center justify-center shrink-0">
                         {user.photoURL ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img

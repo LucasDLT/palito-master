@@ -8,6 +8,7 @@ import { ExportarSesion } from "@/components/suscripciones/ExportarSesion";
 import { AlertasStock } from "@/components/suscripciones/AlertasStock";
 import { PersonalizacionColores } from "@/components/suscripciones/PersonalizacionColores";
 import { Sucursales } from "@/components/suscripciones/Sucursales";
+import { BotonVolver } from "@/components/ui";
 
 export default function SuscripcionesPage() {
   const { user, isVerified, configured } = useAuth();
@@ -43,6 +44,7 @@ export default function SuscripcionesPage() {
   return (
     <div className="min-h-screen bg-app-bg py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <BotonVolver label="Volver al inicio" href="/" className="mb-4 -ml-2" />
         <h1 className="text-3xl font-bold tracking-tight mb-8">
           Suscripciones Premium
         </h1>
