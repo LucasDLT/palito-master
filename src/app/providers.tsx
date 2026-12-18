@@ -6,6 +6,7 @@ import { AppStoreProvider } from "@/lib/app-store";
 import { SuscripcionProvider } from "@/lib/suscripciones-store";
 import { PersonalizacionProvider } from "@/lib/personalizacion";
 import { SucursalesProvider } from "@/lib/sucursales-store";
+import { ContactoDev } from "@/components/ContactoDev";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -13,7 +14,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AppStoreProvider>
         <SuscripcionProvider>
           <SucursalesProvider>
-            <PersonalizacionProvider>{children}</PersonalizacionProvider>
+            <PersonalizacionProvider>
+              {children}
+              <ContactoDev flotante />
+            </PersonalizacionProvider>
           </SucursalesProvider>
         </SuscripcionProvider>
       </AppStoreProvider>

@@ -19,7 +19,8 @@ import { useAppStore } from "@/lib/app-store";
 import { useRouter } from "next/navigation";
 import { iniciales } from "@/lib/format";
 import { ClimaWidget } from "./ClimaWidget";
-import { Crown } from "lucide-react";
+import { ContactoDev } from "./ContactoDev";
+import { Crown, Shield } from "lucide-react";
 
 interface HeaderProps {
   onCreate: () => void;
@@ -110,6 +111,19 @@ export function Header({ onCreate, onLogin }: HeaderProps) {
           <div className="hidden md:block">
             <ClimaWidget />
           </div>
+
+          {rol === "superadmin" && (
+            <button
+              onClick={() => void router.push("/superadmin")}
+              className="flex items-center gap-1.5 rounded-2xl border border-brand/30 bg-brand-soft px-2.5 sm:px-3 py-2.5 text-xs font-bold text-brand-ink hover:bg-brand-soft/80 transition"
+              title="Panel de superadministrador"
+            >
+              <Shield className="w-4 h-4" />
+              <span className="hidden lg:inline">Superadmin</span>
+            </button>
+          )}
+
+          <ContactoDev />
 
           <button
             onClick={onCreate}
@@ -235,11 +249,21 @@ export function Header({ onCreate, onLogin }: HeaderProps) {
                     <button
                       onClick={() => {
                         setMenuAbierto(false);
-                        void router.push("/suscripciones");
+                        void router.push(
+                          rol === "superadmin" ? "/superadmin" : "/suscripciones"
+                        );
                       }}
                       className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-app-text hover:bg-app-surface-2 transition"
                     >
-                      <Crown className="w-4 h-4" /> Suscripciones Premium
+                      {rol === "superadmin" ? (
+                        <>
+                          <Shield className="w-4 h-4" /> Panel superadmin
+                        </>
+                      ) : (
+                        <>
+                          <Crown className="w-4 h-4" /> Suscripciones Premium
+                        </>
+                      )}
                     </button>
                     <button
                       onClick={async () => {

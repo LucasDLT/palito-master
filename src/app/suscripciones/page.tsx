@@ -58,12 +58,18 @@ export default function SuscripcionesPage() {
             <Sucursales />
           </>
         ) : rol === "superadmin" ? (
-          <div className="rounded-2xl border border-app-border bg-app-surface p-6 space-y-2">
+          <div className="rounded-2xl border border-brand/30 bg-brand-soft p-6 space-y-3">
             <h2 className="text-lg font-bold">Panel de superadministrador</h2>
-            <p className="text-sm text-app-muted">
-              Tu acceso es de solo lectura. El panel estará disponible en la
-              siguiente etapa.
+            <p className="text-sm text-brand-ink">
+              Tu acceso es de solo lectura. Las suscripciones y los datos se
+              consultan desde el panel específico.
             </p>
+            <a
+              href="/superadmin"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-brand-contrast hover:bg-brand-hover"
+            >
+              Ir al panel de superadmin
+            </a>
           </div>
         ) : (
           <>
@@ -73,15 +79,17 @@ export default function SuscripcionesPage() {
           </>
         )}
 
-        <section className="mt-12 space-y-8">
-          <h2 className="text-2xl font-bold tracking-tight">
-            Herramientas de la cuenta
-          </h2>
-          <ExportarSesion />
-          <AlertasStock />
-          <PersonalizacionColores />
-          <Sucursales />
-        </section>
+        {rol !== "sucursal" && rol !== "superadmin" && (
+          <section className="mt-12 space-y-8">
+            <h2 className="text-2xl font-bold tracking-tight">
+              Herramientas de la cuenta
+            </h2>
+            <ExportarSesion />
+            <AlertasStock />
+            <PersonalizacionColores />
+            <Sucursales />
+          </section>
+        )}
       </div>
     </div>
   );
