@@ -4,9 +4,11 @@ import { useState } from "react";
 import {
   Building2,
   CheckCircle2,
+  ExternalLink,
   Loader2,
   Mail,
   Plus,
+  RefreshCw,
   ShieldAlert,
   Trash2,
 } from "lucide-react";
@@ -21,7 +23,22 @@ import {
 import { validarSucursal } from "@/lib/sucursales";
 import { RequierePremium } from "./RequierePremium";
 import { Boton, ConfirmDialog, Modal } from "@/components/ui";
-import type { Sucursal } from "@/types";
+import type { Addon, Sucursal } from "@/types";
+
+type ResultadoExtra = {
+  initPoint: string | null;
+  initPointRecurrente: string | null;
+  sinPago: boolean;
+  proporcional?: number;
+  fechaProximoPago?: string;
+  mensaje?: string;
+};
+
+const ETIQUETA_ADDON: Record<Addon["estado"], string> = {
+  pendiente: "Pago pendiente",
+  activa: "Activa",
+  cancelada: "Cancelada",
+};
 
 const ETIQUETA_INVITACION: Record<string, string> = {
   pendiente: "Invitación pendiente",
@@ -40,6 +57,10 @@ export function Sucursales() {
     actualizar,
     eliminar,
     aceptarInvitacion,
+    addons,
+    crearExtra,
+    cancelarExtra,
+    recargar,
   } = useSucursales();
   const { suscripciones } = useSuscripcion();
 
@@ -50,6 +71,10 @@ export function Sucursales() {
   const [email, setEmail] = useState("");
   const [errorLocal, setErrorLocal] = useState<string | null>(null);
   const [eliminarId, setEliminarId] = useState<string | null>(null);
+  const [cancelandoAddon, setCancelandoAddon] = useState<string | null>(null);
+  const [resultadoExtra, setResultadoExtra] = useState<ResultadoExtra | null>(
+    null
+  );
   const [ocupado, setOcupado] = useState(false);
 
   const esSucursal = rol === "sucursal";
@@ -61,6 +86,8 @@ export function Sucursales() {
   const limite = incluidas + extras;
   const usadas = sucursales.filter((s) => s.activo).length;
   const sinLugar = usadas >= limite;
+  const hayExtraPendiente = addons.some((a) => a.estado === "pendiente");
+  const puedeSolicitarExtra = sinLugar && !hayExtraPendiente;
 
   function limpiarFormulario() {
     setNombre("");
@@ -76,23 +103,42 @@ export function Sucursales() {
       setErrorLocal(err);
       return;
     }
-    if (sinLugar) {
-      setErrorLocal(
-        `Tu plan incluye ${incluidas} sucursal(es) y ya las usaste. Para sumar una extra necesitás completar el pago de ${PRECIO_SUCURSAL_EXTRA} pesos por mes.`
-      );
-      return;
-    }
-    setOcupado(true);
-    const creada = await crear({
+    const input = {
       nombre,
       direccion: direccion || null,
       ciudad: ciudad || null,
       emailInvitado: email || null,
-    });
+    };
+
+    setOcupado(true);
+    if (sinLugar) {
+      if (!puedeSolicitarExtra) {
+        setErrorLocal(
+          "Ya tenés una extra pendiente de pago. Completá ese pago o actualizá el estado antes de solicitar otra."
+        );
+        setOcupado(false);
+        return;
+      }
+      const resultado = await crearExtra(input);
+      setOcupado(false);
+      if (!resultado) return;
+      setAbierto(false);
+      limpiarFormulario();
+      setResultadoExtra(resultado);
+      return;
+    }
+
+    const creada = await crear(input);
     setOcupado(false);
     if (!creada) return;
     setAbierto(false);
     limpiarFormulario();
+  }
+
+  async function handleCancelarExtra(addon: Addon) {
+    setCancelandoAddon(addon.id);
+    await cancelarExtra(addon.id);
+    setCancelandoAddon(null);
   }
 
   async function handleAceptar(sucursal: Sucursal) {
@@ -208,16 +254,38 @@ export function Sucursales() {
                 sucursal(es).
               </p>
             </div>
-            <Boton
-              onClick={() => {
-                limpiarFormulario();
-                setAbierto(true);
-              }}
-              disabled={sinLugar}
-              variante="secondary"
-            >
-              <Plus className="w-4 h-4" /> Nueva sucursal
-            </Boton>
+            <div className="flex flex-wrap gap-2">
+              <Boton
+                onClick={() => {
+                  limpiarFormulario();
+                  setResultadoExtra(null);
+                  setAbierto(true);
+                }}
+                disabled={sinLugar}
+                variante="secondary"
+              >
+                <Plus className="w-4 h-4" /> Nueva sucursal
+              </Boton>
+              {sinLugar && (
+                <Boton
+                  onClick={() => {
+                    limpiarFormulario();
+                    setResultadoExtra(null);
+                    setAbierto(true);
+                  }}
+                  disabled={hayExtraPendiente}
+                >
+                  <Plus className="w-4 h-4" /> Agregar extra
+                </Boton>
+              )}
+              <Boton
+                onClick={() => void recargar()}
+                variante="ghost"
+                disabled={loading}
+              >
+                <RefreshCw className="w-4 h-4" /> Actualizar
+              </Boton>
+            </div>
           </div>
 
           <div
@@ -256,6 +324,44 @@ export function Sucursales() {
                 <p className="text-sm text-app-muted">
                   No hay sucursales creadas.
                 </p>
+              </div>
+            )}
+
+            {addons.length > 0 && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                <p className="text-sm font-bold text-amber-800 dark:text-amber-300 mb-2">
+                  Sucursales extra
+                </p>
+                <div className="space-y-2">
+                  {addons.map((a) => (
+                    <div
+                      key={a.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-app-surface px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-app-text truncate">
+                          {a.nombre}
+                        </p>
+                        <p className="text-[11px] text-app-muted">
+                          {ETIQUETA_ADDON[a.estado]}
+                          {a.estado === "pendiente" &&
+                            ` · inicial ${a.pagoInicialAprobado ? "pagado" : "pendiente"} · recurrente ${a.preapprovalAutorizada ? "autorizada" : "pendiente"}`}
+                          {a.motivoCancelacion === "incluida_en_plan" &&
+                            " · absorbida por tu plan actual"}
+                        </p>
+                      </div>
+                      {a.estado !== "cancelada" && (
+                        <button
+                          onClick={() => void handleCancelarExtra(a)}
+                          disabled={cancelandoAddon === a.id}
+                          className="rounded-lg px-2 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-100 dark:text-amber-300 dark:hover:bg-amber-900/40 transition disabled:opacity-60"
+                        >
+                          {cancelandoAddon === a.id ? "Cancelando…" : "Cancelar extra"}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -323,7 +429,7 @@ export function Sucursales() {
           title="Nueva sucursal"
           subtitle={
             sinLugar
-              ? "Tu plan no tiene lugar disponible."
+              ? `Extra: primer cobro proporcional y luego ${PRECIO_SUCURSAL_EXTRA}/mes desde tu próximo vencimiento.`
               : `Lugar ${usadas + 1} de ${limite}.`
           }
           footer={
@@ -338,9 +444,9 @@ export function Sucursales() {
               <Boton
                 onClick={() => void handleGuardar()}
                 cargando={ocupado}
-                disabled={sinLugar}
+                disabled={sinLugar && !puedeSolicitarExtra}
               >
-                Guardar
+                {sinLugar ? "Continuar al pago" : "Guardar"}
               </Boton>
             </div>
           }
@@ -411,6 +517,91 @@ export function Sucursales() {
           </form>
         </Modal>
       </RequierePremium>
+
+      <Modal
+        open={!!resultadoExtra}
+        onClose={() => setResultadoExtra(null)}
+        title="Sucursal extra"
+        subtitle={resultadoExtra?.mensaje ?? "Completá los dos pasos para activarla."}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Boton
+              variante="secondary"
+              onClick={() => setResultadoExtra(null)}
+            >
+              Cerrar
+            </Boton>
+            <Boton
+              onClick={() => void recargar().then(() => setResultadoExtra(null))}
+            >
+              <RefreshCw className="w-4 h-4" /> Ya pagué, actualizar
+            </Boton>
+          </div>
+        }
+      >
+        {resultadoExtra?.sinPago ? (
+          <p className="text-sm text-emerald-700 dark:text-emerald-300">
+            Tu cuenta tiene Premium gratuito: la sucursal extra ya fue creada y
+            activada, sin cobro.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-app-border bg-app-surface-2 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-app-muted mb-1">
+                Paso 1 · Primer cobro proporcional
+              </p>
+              <p className="text-sm text-app-text mb-3">
+                {resultadoExtra?.proporcional != null
+                  ? `Pagá $${resultadoExtra.proporcional} ahora por los días restantes de tu ciclo.`
+                  : "Pagá el proporcional de los días restantes de tu ciclo."}
+              </p>
+              {resultadoExtra?.initPoint ? (
+                <a
+                  href={resultadoExtra.initPoint}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm font-bold text-white hover:opacity-90"
+                >
+                  Pagar ahora <ExternalLink className="w-4 h-4" />
+                </a>
+              ) : (
+                <p className="text-xs font-semibold text-red-600">
+                  No se generó el link de pago. Revisá la configuración de Mercado Pago.
+                </p>
+              )}
+            </div>
+            <div className="rounded-xl border border-app-border bg-app-surface-2 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-app-muted mb-1">
+                Paso 2 · Cobro mensual recurrente
+              </p>
+              <p className="text-sm text-app-text mb-3">
+                Autorizá ${PRECIO_SUCURSAL_EXTRA}/mes. El primer cobro recurrente
+                será el {resultadoExtra?.fechaProximoPago
+                  ? new Date(resultadoExtra.fechaProximoPago).toLocaleDateString("es-AR")
+                  : "próximo vencimiento de tu plan"}.
+              </p>
+              {resultadoExtra?.initPointRecurrente ? (
+                <a
+                  href={resultadoExtra.initPointRecurrente}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-brand px-3 py-2 text-sm font-bold text-brand-ink hover:bg-brand-soft"
+                >
+                  Autorizar cobro mensual <ExternalLink className="w-4 h-4" />
+                </a>
+              ) : (
+                <p className="text-xs font-semibold text-red-600">
+                  No se generó la suscripción recurrente.
+                </p>
+              )}
+            </div>
+            <p className="text-[11px] text-app-muted">
+              La sucursal se activa cuando Mercado Pago confirme ambos pasos. Podés
+              cerrar esta ventana y usar “Actualizar” para consultar el estado.
+            </p>
+          </div>
+        )}
+      </Modal>
 
       <ConfirmDialog
         open={!!eliminarId}

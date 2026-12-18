@@ -1,9 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { Clock, Crown, Trash2, ExternalLink } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Crown,
+  Trash2,
+  ExternalLink,
+} from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { useSuscripcion } from "@/lib/suscripciones-store";
+import { PRECIOS_PLANES } from "@/lib/suscripciones";
 import { fechaHora } from "@/lib/format";
+import type { PlanSuscripcionMP } from "@/types";
 import {
   ConfirmDialog,
   Toasts,
@@ -12,10 +22,14 @@ import {
 } from "@/components/ui";
 
 export function EstadoSuscripcion() {
+  const { user } = useAuth();
   const { suscripciones, cancelarSuscripcion, recargar, loading, error } = useSuscripcion();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [reintentando, setReintentando] = useState(false);
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
+  const [planElegido, setPlanElegido] = useState<PlanSuscripcionMP>("mensual");
+  const [cambiandoPlan, setCambiandoPlan] = useState(false);
+  const [mensajeCambio, setMensajeCambio] = useState<string | null>(null);
 
   const pushToast = (mensaje: string, tipo: ToastTipo = "success") => {
     const id = Date.now() + Math.random();
@@ -34,7 +48,57 @@ export function EstadoSuscripcion() {
   );
   const cancelada = suscripciones.find((s) => s.estado === "cancelada");
 
+  useEffect(() => {
+    if (activa) setPlanElegido(activa.plan);
+  }, [activa?.id, activa?.plan]);
+
+  useEffect(() => {
+    const parametros = new URLSearchParams(window.location.search);
+    const resultado = parametros.get("cambio");
+    const textos: Record<string, string> = {
+      cancelada: "Cambio cancelado. Tu plan actual sigue vigente.",
+      invalido: "El link de cambio no es válido o ya fue usado.",
+      error: "No se pudo procesar el cambio. Intentá de nuevo desde tu cuenta.",
+      ya_aplicado: "Ese cambio ya fue aplicado.",
+    };
+    if (resultado && textos[resultado]) {
+      setMensajeCambio(textos[resultado]);
+      pushToast(textos[resultado], resultado === "cancelada" ? "success" : "warning");
+    }
+  }, []);
+
   const handleCancelar = () => setConfirmarCancelar(true);
+
+  const handleCambiarPlan = async () => {
+    if (!user || !activa) return;
+    setCambiandoPlan(true);
+    setMensajeCambio(null);
+    try {
+      const token = await user.getIdToken();
+      const resp = await fetch("/api/suscripciones/cambiar-plan", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ plan: planElegido }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error || "No se pudo solicitar el cambio.");
+      const texto =
+        `Cambio a ${planElegido} solicitado. Se aplica el ${fechaHora(data.fechaAplicacion)}. ` +
+        " Te enviamos un email para confirmarlo o cancelarlo.";
+      setMensajeCambio(texto);
+      pushToast(texto, "success");
+      await recargar();
+    } catch (e: any) {
+      const texto = e?.message || "No se pudo solicitar el cambio.";
+      setMensajeCambio(texto);
+      pushToast(texto, "error");
+    } finally {
+      setCambiandoPlan(false);
+    }
+  };
 
   const confirmarCancelacion = async () => {
     if (!activa) return;
@@ -97,9 +161,78 @@ export function EstadoSuscripcion() {
             </div>
           </div>
           {!activa.esPremiumGratis && (
-            <button onClick={handleCancelar} className="mt-4 text-sm text-green-700 dark:text-green-300 hover:underline flex items-center gap-1">
-              <Trash2 className="w-4 h-4" /> Cancelar suscripción
-            </button>
+            <>
+              <div className="mt-5 rounded-xl border border-green-200 bg-white/70 p-4 dark:border-green-800 dark:bg-black/20">
+                <p className="text-sm font-bold text-green-800 dark:text-green-200 mb-1">
+                  Cambiar de plan
+                </p>
+                <p className="text-xs text-green-700 dark:text-green-300 mb-3">
+                  El cambio se aplica al inicio del próximo período. Te avisamos
+                  por email 48 horas antes con el monto exacto y opciones para
+                  confirmar o cancelar.
+                </p>
+                {activa.cambioPlan &&
+                  activa.cambioPlan.estado !== "cancelada" &&
+                  activa.cambioPlan.estado !== "aplicada" && (
+                    <div className="mb-3 flex items-start gap-2 rounded-lg bg-green-100 px-3 py-2 text-xs font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-200">
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>
+                        Cambio a {activa.cambioPlan.plan} ({activa.cambioPlan.estado}) para el{" "}
+                        {fechaHora(activa.cambioPlan.fechaAplicacion)}.
+                        {activa.cambioPlan.estado === "pendiente" &&
+                          " Revisá tu email para confirmarlo."}
+                        {activa.cambioPlan.estado === "confirmada" &&
+                          " Autorizá el nuevo cobro desde el email para que se aplique."}
+                      </span>
+                    </div>
+                  )}
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="min-w-[180px]">
+                    <label className="block text-[11px] font-bold uppercase tracking-wide text-green-600 dark:text-green-400 mb-1">
+                      Nuevo plan
+                    </label>
+                    <select
+                      value={planElegido}
+                      onChange={(e) =>
+                        setPlanElegido(e.target.value as PlanSuscripcionMP)
+                      }
+                      className="w-full rounded-lg border border-green-300 bg-app-surface px-3 py-2 text-sm text-app-text focus:ring-2 focus:ring-brand outline-none"
+                    >
+                      {(["mensual", "trimestral", "anual"] as PlanSuscripcionMP[]).map(
+                        (plan) => (
+                          <option key={plan} value={plan}>
+                            {plan.charAt(0).toUpperCase() + plan.slice(1)} — $
+                            {PRECIOS_PLANES[plan]}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </div>
+                  <button
+                    onClick={() => void handleCambiarPlan()}
+                    disabled={
+                      cambiandoPlan ||
+                      planElegido === activa.plan ||
+                      (!!activa.cambioPlan &&
+                        activa.cambioPlan.estado !== "cancelada" &&
+                        activa.cambioPlan.estado !== "aplicada")
+                    }
+                    className="inline-flex items-center gap-2 rounded-lg bg-green-700 px-3 py-2 text-sm font-bold text-white hover:bg-green-800 transition disabled:opacity-50"
+                  >
+                    {cambiandoPlan ? "Solicitando…" : "Solicitar cambio"}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+                {mensajeCambio && (
+                  <p className="mt-3 text-xs font-semibold text-green-800 dark:text-green-200">
+                    {mensajeCambio}
+                  </p>
+                )}
+              </div>
+              <button onClick={handleCancelar} className="mt-4 text-sm text-green-700 dark:text-green-300 hover:underline flex items-center gap-1">
+                <Trash2 className="w-4 h-4" /> Cancelar suscripción
+              </button>
+            </>
           )}
         </div>
       )}

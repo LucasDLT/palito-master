@@ -1,4 +1,10 @@
-import { MercadoPagoConfig, PreApproval, PreApprovalPlan, Payment } from "mercadopago";
+import {
+  MercadoPagoConfig,
+  PreApproval,
+  PreApprovalPlan,
+  Payment,
+  Preference,
+} from "mercadopago";
 
 export function getMp() {
   // Permite definir credenciales de prueba en *_TEST sin pisar las de producción.
@@ -13,6 +19,7 @@ export function getMp() {
     preapproval: new PreApproval(client),
     preapprovalPlan: new PreApprovalPlan(client),
     payment: new Payment(client),
+    preference: new Preference(client),
   };
 }
 

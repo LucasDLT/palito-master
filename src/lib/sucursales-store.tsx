@@ -20,7 +20,8 @@ import {
   aceptarInvitacionFirestore,
   listarInvitacionesPendientesFirestore,
 } from "./perfiles";
-import type { SlotSucursal, Sucursal } from "@/types";
+import { listarAddonsFirestore } from "./addons-firestore";
+import type { Addon, SlotSucursal, Sucursal } from "@/types";
 
 interface NuevaSucursalInput {
   nombre: string;
@@ -36,6 +37,8 @@ interface SucursalesContextValue {
   sucursales: Sucursal[];
   /** Invitaciones pendientes para el correo del usuario (no vinculado). */
   invitaciones: Sucursal[];
+  /** Add-ons de sucursal extra de la madre. */
+  addons: Addon[];
   miSucursal: Sucursal | null;
   loading: boolean;
   error: string | null;
@@ -43,6 +46,15 @@ interface SucursalesContextValue {
   actualizar: (id: string, cambios: Partial<Sucursal>) => Promise<void>;
   eliminar: (id: string) => Promise<void>;
   aceptarInvitacion: (sucursal: Sucursal) => Promise<void>;
+  crearExtra: (input: NuevaSucursalInput) => Promise<{
+    initPoint: string | null;
+    initPointRecurrente: string | null;
+    sinPago: boolean;
+    proporcional?: number;
+    fechaProximoPago?: string;
+    mensaje?: string;
+  } | null>;
+  cancelarExtra: (addonId: string) => Promise<void>;
   recargar: () => Promise<void>;
 }
 
@@ -56,6 +68,7 @@ export function SucursalesProvider({
   const { user, perfil, rol, refreshPerfil } = useAuth();
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
   const [invitaciones, setInvitaciones] = useState<Sucursal[]>([]);
+  const [addons, setAddons] = useState<Addon[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +79,7 @@ export function SucursalesProvider({
     if (!user || rol === "superadmin") {
       setSucursales([]);
       setInvitaciones([]);
+      setAddons([]);
       setLoading(false);
       return;
     }
@@ -79,15 +93,18 @@ export function SucursalesProvider({
           : null;
         setSucursales(propia ? [propia] : []);
         setInvitaciones([]);
+        setAddons([]);
       } else {
-        const [propias, pendientes] = await Promise.all([
+        const [propias, pendientes, listaAddons] = await Promise.all([
           listarSucursalesDeMadreFirestore(user.uid),
           user.email
             ? listarInvitacionesPendientesFirestore(user.email)
             : Promise.resolve([]),
+          listarAddonsFirestore(user.uid),
         ]);
         setSucursales(propias);
         setInvitaciones(pendientes);
+        setAddons(listaAddons);
       }
     } catch (err) {
       setError(mensajeAmigable(err));
@@ -189,10 +206,84 @@ export function SucursalesProvider({
     [user, refreshPerfil]
   );
 
+  const crearExtra = useCallback(
+    async (input: NuevaSucursalInput) => {
+      if (!user) {
+        setError("Iniciá sesión para agregar una sucursal extra.");
+        return null;
+      }
+      try {
+        const token = await user.getIdToken();
+        const resp = await fetch("/api/sucursales/extra", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            nombre: input.nombre,
+            direccion: input.direccion ?? null,
+            ciudad: input.ciudad ?? null,
+            emailInvitado: input.emailInvitado ?? null,
+          }),
+        });
+        const data = (await resp.json()) as {
+          error?: string;
+          initPoint?: string | null;
+          initPointRecurrente?: string | null;
+          sinPago?: boolean;
+          proporcional?: number;
+          fechaProximoPago?: string;
+          mensaje?: string;
+        };
+        if (!resp.ok) {
+          throw new Error(data.error ?? "No se pudo iniciar el pago.");
+        }
+        await cargar();
+        return {
+          initPoint: data.initPoint ?? null,
+          initPointRecurrente: data.initPointRecurrente ?? null,
+          sinPago: data.sinPago === true,
+          proporcional: data.proporcional,
+          fechaProximoPago: data.fechaProximoPago,
+          mensaje: data.mensaje,
+        };
+      } catch (err) {
+        setError(mensajeAmigable(err));
+        return null;
+      }
+    },
+    [user, cargar]
+  );
+
+  const cancelarExtra = useCallback(
+    async (addonId: string) => {
+      if (!user) return;
+      try {
+        const token = await user.getIdToken();
+        const resp = await fetch("/api/sucursales/extra/cancelar", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ addonId }),
+        });
+        const data = (await resp.json()) as { error?: string };
+        if (!resp.ok) throw new Error(data.error ?? "No se pudo cancelar.");
+        await cargar();
+      } catch (err) {
+        setError(mensajeAmigable(err));
+      }
+    },
+    [user, cargar]
+  );
+
   const value = useMemo<SucursalesContextValue>(
     () => ({
       sucursales,
       invitaciones,
+      addons,
       miSucursal: rol === "sucursal" ? (sucursales[0] ?? null) : null,
       loading,
       error,
@@ -200,11 +291,14 @@ export function SucursalesProvider({
       actualizar,
       eliminar,
       aceptarInvitacion,
+      crearExtra,
+      cancelarExtra,
       recargar: cargar,
     }),
     [
       sucursales,
       invitaciones,
+      addons,
       rol,
       loading,
       error,
@@ -212,6 +306,8 @@ export function SucursalesProvider({
       actualizar,
       eliminar,
       aceptarInvitacion,
+      crearExtra,
+      cancelarExtra,
       cargar,
     ]
   );

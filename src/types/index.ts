@@ -189,17 +189,96 @@ export interface Suscripcion {
   mercadoPagoPreapprovalId?: string | null; // ID de suscripción recurrente de MP
   esPremiumGratis?: boolean;         // true si está en whitelist (sin cobro)
   enPeriodoPrueba?: boolean;         // true durante las primeras 24hs
+  /** Cambio de plan solicitado por la madre; se aplica al próximo vencimiento. */
+  cambioPlan?: CambioPlanPendiente | null;
+  /** Marca el ciclo ya avisado por email (evita duplicados). */
+  aviso48hPara?: string | null;
+  aviso48hEn?: string | null;
   esDemo?: boolean;
+}
+
+export type CambioPlanEstado =
+  | "pendiente"
+  | "confirmada"
+  | "cancelada"
+  | "aplicada";
+
+export interface CambioPlanPendiente {
+  plan: PlanSuscripcionMP;
+  precio: number;
+  estado: CambioPlanEstado;
+  solicitadoEn: string;
+  fechaAplicacion: string;
+  confirmadoEn?: string | null;
+  aplicadoEn?: string | null;
+  /** Preapproval nuevo (ya autorizado por la madre) que reemplaza al actual. */
+  nuevoPreapprovalId?: string | null;
+  preapprovalAutorizada?: boolean;
+}
+
+/** Documento `cambiosProgramados/{uid}`; se escribe solo desde el servidor. */
+export interface CambioProgramado {
+  uid: string;
+  ownerId: string;
+  suscripcionId: string;
+  planActual: PlanSuscripcionMP;
+  planNuevo: PlanSuscripcionMP;
+  precioNuevo: number;
+  fechaAplicacion: string;
+  estado: CambioPlanEstado;
+  solicitadoEn: string;
+  confirmadoEn?: string | null;
+  aplicadoEn?: string | null;
+  canceladoEn?: string | null;
+  nuevoPreapprovalId?: string | null;
+  preapprovalAutorizada?: boolean;
+  actualizadoEn?: string | null;
+}
+
+export type EstadoAddon = "pendiente" | "activa" | "cancelada";
+
+/** Slot extra de sucursal, siempre a cargo de la cuenta madre. */
+export interface Addon {
+  id: string;
+  ownerId: string;
+  tipo: "sucursal_extra";
+  nombre: string;
+  direccion?: string | null;
+  ciudad?: string | null;
+  emailInvitado?: string | null;
+  sucursalId?: string | null;
+  /** Precio recurrente completo ($2.490). */
+  precio: number;
+  /** Primer cobro proporcional hasta el vencimiento de la madre. */
+  precioInicial?: number;
+  estado: EstadoAddon;
+  fechaInicio: string;
+  fechaProximoPago: string;
+  mercadoPagoPreapprovalId?: string | null;
+  mercadoPagoPreapprovalInitPoint?: string | null;
+  mercadoPagoPreferenceId?: string | null;
+  pagoInicialId?: string | null;
+  pagoInicialAprobado?: boolean;
+  preapprovalAutorizada?: boolean;
+  /** Legacy: true cuando un preapproval con primer cobro reducido ya se ajustó. */
+  tarifaCompleta?: boolean;
+  motivoCancelacion?: "incluida_en_plan" | "usuario" | "mp" | null;
+  accesoHasta?: string | null;
+  error?: string | null;
+  creadoEn: string;
+  actualizadoEn?: string | null;
 }
 
 export interface PagoMP {
   id: string;
   ownerId?: string;
   suscripcionId: string;
+  addonId?: string | null;
   monto: number;
   estado: "pendiente" | "aprobado" | "rechazado" | "reembolsado";
   fecha: string;                     // ISO
   referenciaExterna?: string | null; // payment id de Mercado Pago
+  tipo?: "base" | "extra" | "pago_inicial";
   esDemo?: boolean;
 }
 
