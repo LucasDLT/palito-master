@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import {
   BadgeCheck,
+  Building2,
   IceCream2,
   LogIn,
   LogOut,
@@ -13,6 +14,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useSucursales } from "@/lib/sucursales-store";
 import { useAppStore } from "@/lib/app-store";
 import { useRouter } from "next/navigation";
 import { iniciales } from "@/lib/format";
@@ -25,8 +27,15 @@ interface HeaderProps {
 }
 
 export function Header({ onCreate, onLogin }: HeaderProps) {
-  const { user, isVerified, logout, resendVerification, refreshVerification } =
-    useAuth();
+  const {
+    user,
+    isVerified,
+    rol,
+    logout,
+    resendVerification,
+    refreshVerification,
+  } = useAuth();
+  const { miSucursal } = useSucursales();
   const { mode } = useAppStore();
   const router = useRouter();
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -88,6 +97,12 @@ export function Header({ onCreate, onLogin }: HeaderProps) {
             <p className="text-[10px] sm:text-[11px] text-app-muted font-medium truncate">
               Control de helados & partidas
             </p>
+            {rol === "sucursal" && miSucursal && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 mt-0.5 text-[10px] font-bold text-brand-ink max-w-full truncate">
+                <Building2 className="w-3 h-3 shrink-0" />
+                Sucursal: {miSucursal.nombre}
+              </span>
+            )}
           </div>
         </div>
 

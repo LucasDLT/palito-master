@@ -242,6 +242,7 @@ export interface Sucursal {
   addonId?: string | null;
   /** Acceso habilitado hasta esta fecha; null = mientras la madre esté activa. */
   accesoHasta?: string | null;
+  actualizadoEn?: string | null;
   esDemo?: boolean;
 }
 

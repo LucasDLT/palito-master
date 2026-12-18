@@ -51,6 +51,8 @@ interface PersonalizacionContextValue {
   coloresGuardados: ColoresApp;
   setColores: (colores: Partial<ColoresApp>) => void;
   resetearColores: () => void;
+  /** Sucursal: hereda el tema de la madre y no puede editarlo. */
+  soloLectura: boolean;
   cargando: boolean;
   guardando: boolean;
   error: string | null;
@@ -117,9 +119,12 @@ export function PersonalizacionProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { user } = useAuth();
+  const { user, rol, perfil } = useAuth();
   const { tieneAcceso, loading: cargandoAcceso } = useRequierePremium();
   const uid = user?.uid ?? null;
+  /** La sucursal usa el tema de su madre y no puede modificarlo. */
+  const soloLectura = rol === "sucursal";
+  const uidTema = soloLectura ? (perfil?.madreUid ?? uid) : uid;
 
   const [preferencia, setPreferencia] = useState<ColoresApp>(TEMA_POR_DEFECTO);
   const [cargandoTema, setCargandoTema] = useState(true);
@@ -127,29 +132,29 @@ export function PersonalizacionProvider({
   const [error, setError] = useState<string | null>(null);
 
   const preferenciaRef = useRef(preferencia);
-  const uidRef = useRef(uid);
+  const uidRef = useRef(uidTema);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendienteRef = useRef<{ uid: string; colores: ColoresApp } | null>(null);
 
   useEffect(() => {
-    uidRef.current = uid;
+    uidRef.current = uidTema;
     preferenciaRef.current = preferencia;
-  }, [uid, preferencia]);
+  }, [uidTema, preferencia]);
 
   useEffect(() => {
     let activo = true;
 
     void (async () => {
-      const cache = leerCache(uid);
+      const cache = leerCache(uidTema);
       const inicial = cache ?? TEMA_POR_DEFECTO;
       preferenciaRef.current = inicial;
       setPreferencia(inicial);
 
-      if (uid && db) {
+      if (uidTema && db) {
         try {
-          const remoto = await obtenerTemaFirestore(uid);
+          const remoto = await obtenerTemaFirestore(uidTema);
           if (activo && remoto) {
-            escribirCache(uid, remoto);
+            escribirCache(uidTema, remoto);
             preferenciaRef.current = remoto;
             setPreferencia(remoto);
           }
@@ -164,7 +169,7 @@ export function PersonalizacionProvider({
     return () => {
       activo = false;
     };
-  }, [uid]);
+  }, [uidTema]);
 
   const ejecutarGuardado = useCallback(async () => {
     const pendiente = pendienteRef.current;
@@ -201,12 +206,12 @@ export function PersonalizacionProvider({
         );
       }
     };
-  }, [uid]);
+  }, [uidTema]);
 
   const persistir = useCallback(
     (colores: ColoresApp) => {
       escribirCache(uidRef.current, colores);
-      if (!uidRef.current || !db) return;
+      if (!uidRef.current || !db || soloLectura) return;
 
       pendienteRef.current = { uid: uidRef.current, colores };
       setGuardando(true);
@@ -216,12 +221,12 @@ export function PersonalizacionProvider({
         void ejecutarGuardado();
       }, 400);
     },
-    [ejecutarGuardado]
+    [ejecutarGuardado, soloLectura]
   );
 
   const setColores = useCallback(
     (parcial: Partial<ColoresApp>) => {
-      if (user && !tieneAcceso) return;
+      if (soloLectura || (user && !tieneAcceso)) return;
 
       const anterior = preferenciaRef.current;
       const siguiente: ColoresApp = {
@@ -233,16 +238,16 @@ export function PersonalizacionProvider({
       setPreferencia(siguiente);
       persistir(siguiente);
     },
-    [user, tieneAcceso, persistir]
+    [user, tieneAcceso, persistir, soloLectura]
   );
 
   const resetearColores = useCallback(() => {
-    if (user && !tieneAcceso) return;
+    if (soloLectura || (user && !tieneAcceso)) return;
 
     preferenciaRef.current = TEMA_POR_DEFECTO;
     setPreferencia(TEMA_POR_DEFECTO);
     persistir(TEMA_POR_DEFECTO);
-  }, [user, tieneAcceso, persistir]);
+  }, [user, tieneAcceso, persistir, soloLectura]);
 
   // Mientras carga la suscripción mantenemos la preferencia en cache para evitar parpadeos.
   const coloresEfectivos = useMemo<ColoresApp>(() => {
@@ -271,6 +276,7 @@ export function PersonalizacionProvider({
       coloresGuardados: preferencia,
       setColores,
       resetearColores,
+      soloLectura,
       cargando: cargandoTema || cargandoAcceso,
       guardando,
       error,
@@ -280,6 +286,7 @@ export function PersonalizacionProvider({
       preferencia,
       setColores,
       resetearColores,
+      soloLectura,
       cargandoTema,
       cargandoAcceso,
       guardando,

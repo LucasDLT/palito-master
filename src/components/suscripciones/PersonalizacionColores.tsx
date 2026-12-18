@@ -15,6 +15,7 @@ export function PersonalizacionColores() {
     cargando,
     guardando,
     error,
+    soloLectura,
   } = useColoresApp();
 
   if (cargando) {
@@ -31,7 +32,9 @@ export function PersonalizacionColores() {
             <div>
               <h3 className="text-lg font-bold">Personalizar colores</h3>
               <p className="text-app-muted text-sm">
-                Elegí los colores de toda la app. Solo Premium.
+                {soloLectura
+                  ? "Estos colores los define la cuenta madre. No podés modificarlos."
+                  : "Elegí los colores de toda la app. Solo Premium."}
               </p>
             </div>
             <Palette className="w-6 h-6 text-app-muted" />
@@ -52,6 +55,7 @@ export function PersonalizacionColores() {
                     <button
                       key={preset.id}
                       type="button"
+                      disabled={soloLectura}
                       onClick={() =>
                         setColores({
                           primario: preset.primario,
@@ -94,6 +98,7 @@ export function PersonalizacionColores() {
                   <input
                     id="color-primario"
                     type="color"
+                    disabled={soloLectura}
                     value={colores.primario}
                     onChange={(e) => setColores({ primario: e.target.value })}
                     className="w-10 h-10 rounded-lg border-0 bg-transparent cursor-pointer p-0"
@@ -116,6 +121,7 @@ export function PersonalizacionColores() {
                   <input
                     id="color-secundario"
                     type="color"
+                    disabled={soloLectura}
                     value={colores.secundario}
                     onChange={(e) => setColores({ secundario: e.target.value })}
                     className="w-10 h-10 rounded-lg border-0 bg-transparent cursor-pointer p-0"
@@ -167,6 +173,7 @@ export function PersonalizacionColores() {
             <div className="pt-4 border-t border-app-border">
               <button
                 type="button"
+                disabled={soloLectura}
                 onClick={resetearColores}
                 className="text-sm font-semibold text-brand hover:underline flex items-center gap-1"
               >

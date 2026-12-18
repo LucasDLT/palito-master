@@ -37,6 +37,9 @@ interface SuscripcionStoreContextValue {
   loading: boolean;
   error: string | null;
   verificarAcceso: (email: string) => AccesoPremiumTipo;
+  /** Hija: acceso heredado de la suscripción de su madre. */
+  verificarAccesoEfectivo: (email: string) => AccesoPremiumTipo;
+  suscripcionesMadre: Suscripcion[];
   crearSuscripcion: (plan: PlanSuscripcionMP) => Promise<{ suscripcion: Suscripcion; initPoint: string | null } | null>;
   cancelarSuscripcion: (suscripcionId: string) => Promise<void>;
   obtenerPagos: (suscripcionId: string) => Promise<PagoMP[]>;
@@ -49,8 +52,9 @@ interface SuscripcionStoreContextValue {
 const SuscripcionStoreContext = createContext<SuscripcionStoreContextValue | null>(null);
 
 export function SuscripcionProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, perfil, rol } = useAuth();
   const [suscripciones, setSuscripciones] = useState<Suscripcion[]>([]);
+  const [suscripcionesMadre, setSuscripcionesMadre] = useState<Suscripcion[]>([]);
   const [pagos, setPagos] = useState<PagoMP[]>([]);
   const [metodosPago, setMetodosPago] = useState<MetodoPagoGuardado[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,6 +65,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
   const cargarSuscripciones = useCallback(async () => {
     if (!email) {
       setSuscripciones([]);
+      setSuscripcionesMadre([]);
       setPagos([]);
       setMetodosPago([]);
       setLoading(false);
@@ -70,11 +75,16 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
     setLoading(true);
     setError(null);
     try {
-      const [suscList, metodos] = await Promise.all([
+      const madreUid = rol === "sucursal" ? perfil?.madreUid : null;
+      const [suscList, metodos, listaMadre] = await Promise.all([
         user ? obtenerSuscripcionesFirestore(user.uid) : Promise.resolve([]),
         user ? obtenerMetodosPagoFirestore(user.uid) : Promise.resolve([]),
+        madreUid
+          ? obtenerSuscripcionesFirestore(madreUid).catch(() => [] as Suscripcion[])
+          : Promise.resolve([] as Suscripcion[]),
       ]);
       setSuscripciones(suscList);
+      setSuscripcionesMadre(listaMadre);
       setMetodosPago(metodos);
 
       const relevante = suscList.find((s) => s.estado === "activa" || s.estado === "pendiente");
@@ -89,7 +99,7 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
     } finally {
       setLoading(false);
     }
-  }, [email, user]);
+  }, [email, user, rol, perfil?.madreUid]);
 
   useEffect(() => {
     void cargarSuscripciones();
@@ -100,6 +110,20 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
       return verificarAccesoPremium({ email: emailParam, suscripciones });
     },
     [suscripciones]
+  );
+
+  const verificarAccesoEfectivo = useCallback(
+    (emailParam: string): AccesoPremiumTipo => {
+      if (rol === "sucursal" && suscripcionesMadre.length > 0) {
+        const correoMadre = suscripcionesMadre[0].email ?? emailParam;
+        return verificarAccesoPremium({
+          email: correoMadre,
+          suscripciones: suscripcionesMadre,
+        });
+      }
+      return verificarAcceso(emailParam);
+    },
+    [rol, suscripcionesMadre, verificarAcceso]
   );
 
   const crearSuscripcion = useCallback(
@@ -283,6 +307,8 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
       loading,
       error,
       verificarAcceso,
+      verificarAccesoEfectivo,
+      suscripcionesMadre,
       crearSuscripcion,
       cancelarSuscripcion,
       obtenerPagos,
@@ -295,9 +321,11 @@ export function SuscripcionProvider({ children }: { children: React.ReactNode })
       suscripciones,
       pagos,
       metodosPago,
+      suscripcionesMadre,
       loading,
       error,
       verificarAcceso,
+      verificarAccesoEfectivo,
       crearSuscripcion,
       cancelarSuscripcion,
       obtenerPagos,

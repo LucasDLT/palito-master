@@ -11,7 +11,7 @@ import { Sucursales } from "@/components/suscripciones/Sucursales";
 import { BotonVolver } from "@/components/ui";
 
 export default function SuscripcionesPage() {
-  const { user, isVerified, configured } = useAuth();
+  const { user, isVerified, configured, rol } = useAuth();
 
   if (!configured) {
     return (
@@ -49,9 +49,29 @@ export default function SuscripcionesPage() {
           Suscripciones Premium
         </h1>
 
-        <PlanesSuscripcion />
-        <EstadoSuscripcion />
-        <HistorialPagos />
+        {rol === "sucursal" ? (
+          <>
+            <div className="mb-8 rounded-2xl border border-brand/30 bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-ink">
+              Estás ingresando como sucursal. Tus datos son propios; la cuenta
+              madre administra la suscripción y las sucursales.
+            </div>
+            <Sucursales />
+          </>
+        ) : rol === "superadmin" ? (
+          <div className="rounded-2xl border border-app-border bg-app-surface p-6 space-y-2">
+            <h2 className="text-lg font-bold">Panel de superadministrador</h2>
+            <p className="text-sm text-app-muted">
+              Tu acceso es de solo lectura. El panel estará disponible en la
+              siguiente etapa.
+            </p>
+          </div>
+        ) : (
+          <>
+            <PlanesSuscripcion />
+            <EstadoSuscripcion />
+            <HistorialPagos />
+          </>
+        )}
 
         <section className="mt-12 space-y-8">
           <h2 className="text-2xl font-bold tracking-tight">

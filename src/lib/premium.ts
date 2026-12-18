@@ -13,14 +13,14 @@ export function useRequierePremium(): {
   loading: boolean;
 } {
   const { user } = useAuth();
-  const { verificarAcceso, loading } = useSuscripcion();
+  const { verificarAccesoEfectivo, loading } = useSuscripcion();
 
   const acceso = useCallback((): AccesoPremium => {
     if (!user) {
       return { tieneAcceso: false, motivo: "sin_acceso", suscripcion: null };
     }
-    return verificarAcceso(user.email ?? "");
-  }, [user, verificarAcceso]);
+    return verificarAccesoEfectivo(user.email ?? "");
+  }, [user, verificarAccesoEfectivo]);
 
   const estado = acceso();
 
