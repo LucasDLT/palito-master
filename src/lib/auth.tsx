@@ -21,6 +21,11 @@ import {
   type User,
 } from "firebase/auth";
 import { auth, isFirebaseConfigured } from "./firebase";
+import {
+  asegurarPerfilFirestore,
+  obtenerPerfilFirestore,
+} from "./perfiles";
+import type { PerfilUsuario, RolUsuario } from "@/types";
 
 function configurarIdioma() {
   if (auth) {
@@ -33,6 +38,12 @@ interface AuthContextValue {
   loading: boolean;
   isVerified: boolean;
   configured: boolean;
+  /** Perfil en usuarios/{uid}. null mientras carga o si no hay Firebase. */
+  perfil: PerfilUsuario | null;
+  /** Rol efectivo: superadmin por claim, si no el del perfil, si no "madre". */
+  rol: RolUsuario;
+  esSuperadmin: boolean;
+  refreshPerfil: () => Promise<void>;
   signInGoogle: () => Promise<void>;
   signInEmail: (email: string, password: string) => Promise<void>;
   signUpEmail: (name: string, email: string, password: string) => Promise<void>;
@@ -120,6 +131,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [, setVersion] = useState(0);
+  const [perfil, setPerfil] = useState<PerfilUsuario | null>(null);
+  const [esSuperadmin, setEsSuperadmin] = useState(false);
 
   useEffect(() => {
     if (!auth) {
@@ -136,6 +149,67 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return unsubscribe;
   }, []);
+
+  // El perfil y el claim de superadmin se cargan aparte del auth state para no
+  // bloquear el login si Firestore todavía no respondió.
+  useEffect(() => {
+    let activo = true;
+
+    if (!user) {
+      setPerfil(null);
+      setEsSuperadmin(false);
+      return () => {
+        activo = false;
+      };
+    }
+
+    void (async () => {
+      try {
+        const token = await user.getIdTokenResult(true);
+        if (activo) setEsSuperadmin(token.claims.superadmin === true);
+      } catch {
+        if (activo) setEsSuperadmin(false);
+      }
+
+      try {
+        const actual = await obtenerPerfilFirestore(user.uid);
+        const perfilFinal =
+          actual ??
+          (await asegurarPerfilFirestore({
+            uid: user.uid,
+            email: user.email ?? "",
+            nombre: user.displayName ?? null,
+          }));
+        if (activo) setPerfil(perfilFinal);
+      } catch {
+        if (activo) setPerfil(null);
+      }
+    })();
+
+    return () => {
+      activo = false;
+    };
+  }, [user]);
+
+  const refreshPerfil = useCallback(async () => {
+    if (!user) {
+      setPerfil(null);
+      setEsSuperadmin(false);
+      return;
+    }
+    try {
+      const token = await user.getIdTokenResult(true);
+      setEsSuperadmin(token.claims.superadmin === true);
+    } catch {
+      setEsSuperadmin(false);
+    }
+    try {
+      const actual = await obtenerPerfilFirestore(user.uid);
+      if (actual) setPerfil(actual);
+    } catch {
+      // mantenemos el perfil anterior si falla la lectura
+    }
+  }, [user]);
 
   const requireAuth = useCallback(() => {
     if (!auth) {
@@ -203,6 +277,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isVerified = verificarUsuario(user);
+  const rol: RolUsuario = esSuperadmin
+    ? "superadmin"
+    : (perfil?.rol ?? "madre");
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -210,6 +287,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       isVerified,
       configured: isFirebaseConfigured,
+      perfil,
+      rol,
+      esSuperadmin,
+      refreshPerfil,
       signInGoogle,
       signInEmail,
       signUpEmail,
@@ -222,6 +303,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       loading,
       isVerified,
+      perfil,
+      rol,
+      esSuperadmin,
+      refreshPerfil,
       signInGoogle,
       signInEmail,
       signUpEmail,

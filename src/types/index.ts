@@ -221,13 +221,44 @@ export type AccesoPremium = {
 };
 
 /** Sucursal / ubicación de venta (función Premium). */
+export type SlotSucursal = "incluido" | "extra";
+export type EstadoInvitacion = "pendiente" | "vinculada" | "revocada";
+
 export interface Sucursal {
   id: string;
+  /** UID de la cuenta madre (dueña de la suscripción). */
   ownerId?: string;
   nombre: string;
   direccion?: string | null;
   ciudad?: string | null;
   activo: boolean;
   creadoEn: string;
+  /** Correo de la cuenta hija invitada (normalizado). */
+  emailInvitado?: string | null;
+  /** UID de la cuenta hija una vez aceptada la invitación. */
+  cuentaUid?: string | null;
+  estadoInvitacion?: EstadoInvitacion;
+  slotTipo?: SlotSucursal;
+  addonId?: string | null;
+  /** Acceso habilitado hasta esta fecha; null = mientras la madre esté activa. */
+  accesoHasta?: string | null;
   esDemo?: boolean;
+}
+
+/** Roles del sistema. Una cuenta sin perfil se trata como "madre". */
+export type RolUsuario = "madre" | "sucursal" | "superadmin";
+
+export interface PerfilUsuario {
+  uid: string;
+  email: string;
+  nombre?: string | null;
+  rol: RolUsuario;
+  /** UID de la madre, solo cuando rol === "sucursal". */
+  madreUid?: string | null;
+  /** Sucursal vinculada, solo cuando rol === "sucursal". */
+  sucursalId?: string | null;
+  creadoEn: string;
+  actualizadoEn?: string | null;
+  /** false cuando la madre perdió Premium o se revocó el acceso (solo lectura). */
+  accesoHabilitado?: boolean | null;
 }

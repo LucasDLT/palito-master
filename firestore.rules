@@ -2,8 +2,51 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    /* ----------------------------- Helpers ------------------------------ */
+
     function signedIn() {
       return request.auth != null;
+    }
+
+    function emailVerificado() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    /** El claim lo asigna el Admin SDK; el cliente nunca puede escribirlo. */
+    function esSuperadmin() {
+      return signedIn() && request.auth.token.superadmin == true;
+    }
+
+    function perfilExiste(uid) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/usuarios/$(uid));
+    }
+
+    function perfilDe(uid) {
+      return get(/databases/$(database)/documents/usuarios/$(uid)).data;
+    }
+
+    /** Cuenta sin perfil = madre (comportamiento histórico). */
+    function rolDe(uid) {
+      return perfilExiste(uid) ? perfilDe(uid).rol : 'madre';
+    }
+
+    function esSucursal() {
+      return signedIn() && rolDe(request.auth.uid) == 'sucursal';
+    }
+
+    function esMadre() {
+      return signedIn()
+        && !esSuperadmin()
+        && rolDe(request.auth.uid) == 'madre';
+    }
+
+    function esMadreDe(ownerId) {
+      return signedIn()
+        && !esSuperadmin()
+        && rolDe(request.auth.uid) == 'madre'
+        && perfilExiste(ownerId)
+        && perfilDe(ownerId).get('madreUid', null) == request.auth.uid;
     }
 
     function esDuenio() {
@@ -15,84 +58,245 @@ service cloud.firestore {
     }
 
     function actualizaSinCambiarDuenio() {
-      return esDuenio() && request.resource.data.ownerId == resource.data.ownerId;
+      return esDuenio()
+        && request.resource.data.ownerId == resource.data.ownerId;
     }
 
-    match /helados/{heladoId} {
-      allow read, delete: if esDuenio();
-      allow create: if creaComoDuenio();
-      allow update: if actualizaSinCambiarDuenio();
-    }
-
-    match /partidas/{partidaId} {
-      allow read, delete: if esDuenio();
-      allow create: if creaComoDuenio();
-      allow update: if actualizaSinCambiarDuenio();
-    }
-
-    match /ventas/{ventaId} {
-      allow read, delete: if esDuenio();
-      allow create: if creaComoDuenio();
-      allow update: if actualizaSinCambiarDuenio();
-    }
-
-    match /eventos/{eventoId} {
-      allow read, delete: if esDuenio();
-      allow create: if creaComoDuenio();
-      allow update: if actualizaSinCambiarDuenio();
-    }
-
-    match /periodos/{periodoId} {
-      allow read, delete: if esDuenio();
-      allow update: if actualizaSinCambiarDuenio();
-      allow create: if creaComoDuenio();
-    }
-
-    // Personalización de colores: el doc id es el uid del dueño.
-    match /personalizacion/{ownerId} {
-      allow read: if signedIn() && request.auth.uid == ownerId;
-      allow create, update: if signedIn()
+    /** Una sucursal sin acceso no puede escribir, pero sí leer. */
+    function puedeEscribirDatosPropios(ownerId) {
+      return signedIn()
         && request.auth.uid == ownerId
-        && request.resource.data.ownerId == ownerId;
+        && (!esSucursal()
+          || perfilDe(request.auth.uid).get('accesoHabilitado', true) == true);
+    }
+
+    function invitacionAceptable(sucursalId) {
+      return sucursalId is string
+        && exists(/databases/$(database)/documents/sucursales/$(sucursalId))
+        && get(/databases/$(database)/documents/sucursales/$(sucursalId)).data.get('emailInvitado', '') == request.auth.token.email
+        && get(/databases/$(database)/documents/sucursales/$(sucursalId)).data.get('estadoInvitacion', '') == 'pendiente'
+        && get(/databases/$(database)/documents/sucursales/$(sucursalId)).data.get('cuentaUid', null) == null;
+    }
+
+    /* ------------------------- Datos de negocio ------------------------- */
+
+    match /helados/{docId} {
+      allow read: if esDuenio() || esMadreDe(resource.data.ownerId) || esSuperadmin();
+      allow delete: if puedeEscribirDatosPropios(resource.data.ownerId);
+      allow create: if creaComoDuenio() && puedeEscribirDatosPropios(request.resource.data.ownerId);
+      allow update: if actualizaSinCambiarDuenio() && puedeEscribirDatosPropios(resource.data.ownerId);
+    }
+
+    match /partidas/{docId} {
+      allow read: if esDuenio() || esMadreDe(resource.data.ownerId) || esSuperadmin();
+      allow delete: if puedeEscribirDatosPropios(resource.data.ownerId);
+      allow create: if creaComoDuenio() && puedeEscribirDatosPropios(request.resource.data.ownerId);
+      allow update: if actualizaSinCambiarDuenio() && puedeEscribirDatosPropios(resource.data.ownerId);
+    }
+
+    match /ventas/{docId} {
+      allow read: if esDuenio() || esMadreDe(resource.data.ownerId) || esSuperadmin();
+      allow delete: if puedeEscribirDatosPropios(resource.data.ownerId);
+      allow create: if creaComoDuenio() && puedeEscribirDatosPropios(request.resource.data.ownerId);
+      allow update: if actualizaSinCambiarDuenio() && puedeEscribirDatosPropios(resource.data.ownerId);
+    }
+
+    match /eventos/{docId} {
+      allow read: if esDuenio() || esMadreDe(resource.data.ownerId) || esSuperadmin();
+      allow delete: if puedeEscribirDatosPropios(resource.data.ownerId);
+      allow create: if creaComoDuenio() && puedeEscribirDatosPropios(request.resource.data.ownerId);
+      allow update: if actualizaSinCambiarDuenio() && puedeEscribirDatosPropios(resource.data.ownerId);
+    }
+
+    match /periodos/{docId} {
+      allow read: if esDuenio() || esMadreDe(resource.data.ownerId) || esSuperadmin();
+      allow delete: if puedeEscribirDatosPropios(resource.data.ownerId);
+      allow create: if creaComoDuenio() && puedeEscribirDatosPropios(request.resource.data.ownerId);
+      allow update: if actualizaSinCambiarDuenio() && puedeEscribirDatosPropios(resource.data.ownerId);
+    }
+
+    /* ---------------------------- Perfiles ------------------------------ */
+
+    match /usuarios/{uid} {
+      allow read: if signedIn() && (
+        request.auth.uid == uid
+        || esSuperadmin()
+        || (
+          rolDe(request.auth.uid) == 'madre'
+          && perfilExiste(uid)
+          && perfilDe(uid).get('madreUid', null) == request.auth.uid
+        )
+      );
+
+      // El usuario solo puede crearse como "madre". Para ser "sucursal"
+      // necesita una invitación pendiente de ese correo verificado.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.rol in ['madre', 'sucursal']
+        && (
+          request.resource.data.rol == 'madre'
+          || (emailVerificado()
+            && invitacionAceptable(request.resource.data.sucursalId))
+        );
+
+      // El rol no se cambia libremente. La única transición permitida es
+      // madre -> sucursal cuando existe una invitación para ese correo.
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && (
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['nombre', 'actualizadoEn'])
+          || (emailVerificado()
+            && resource.data.rol == 'madre'
+            && request.resource.data.rol == 'sucursal'
+            && invitacionAceptable(request.resource.data.sucursalId)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['rol', 'madreUid', 'sucursalId', 'accesoHabilitado', 'actualizadoEn']))
+        );
+
       allow delete: if false;
     }
 
-    // Suscripciones:
-    // - el cliente puede crear su suscripción como pendiente+prueba (flujo pago) o activa+premiumGratis (whitelist en cliente)
-    // - la activación por pago real la hace el servidor (Admin SDK/webhook), que bypassa reglas
-    // - el cliente puede cancelar su propia suscripción
+    /* -------------------------- Personalización ------------------------- */
+
+    // Doc id = uid del dueño. La hija lee el tema de su madre sin poder editarlo.
+    match /personalizacion/{ownerId} {
+      allow read: if signedIn() && (
+        request.auth.uid == ownerId
+        || esSuperadmin()
+        || (esMadre() && esMadreDe(ownerId))
+        || (esSucursal()
+          && perfilDe(request.auth.uid).get('madreUid', null) == ownerId)
+      );
+      allow create, update: if signedIn()
+        && request.auth.uid == ownerId
+        && request.resource.data.ownerId == ownerId
+        && !esSucursal();
+      allow delete: if false;
+    }
+
+    /* -------------------------- Suscripciones --------------------------- */
+
+    // La activación por pago la hace el servidor (Admin SDK), no el cliente.
     match /suscripciones/{suscripcionId} {
-      allow read: if esDuenio();
+      allow read: if esDuenio()
+        || esSuperadmin()
+        || (esSucursal()
+          && perfilDe(request.auth.uid).get('madreUid', null) == resource.data.ownerId);
       allow create: if creaComoDuenio()
+        && !esSucursal()
         && (
-          (request.resource.data.estado == 'pendiente' && request.resource.data.enPeriodoPrueba == true && request.resource.data.esPremiumGratis == false)
-          || (request.resource.data.estado == 'activa' && request.resource.data.esPremiumGratis == true)
+          (request.resource.data.estado == 'pendiente'
+            && request.resource.data.enPeriodoPrueba == true
+            && request.resource.data.esPremiumGratis == false)
+          || (request.resource.data.estado == 'activa'
+            && request.resource.data.esPremiumGratis == true)
         );
       allow update: if actualizaSinCambiarDuenio()
         && request.resource.data.estado == 'cancelada';
       allow delete: if false;
     }
 
-    // Pagos: solo lectura del dueño. Los escribe el webhook (Admin SDK).
     match /pagos/{pagoId} {
-      allow read: if esDuenio();
+      allow read: if esDuenio() || esSuperadmin();
       allow create, update, delete: if false;
     }
 
     match /metodos_pago/{metodoId} {
-      allow read, delete: if esDuenio();
-      allow update: if actualizaSinCambiarDuenio();
-      allow create: if creaComoDuenio();
+      allow read: if esDuenio() || esSuperadmin();
+      allow delete: if puedeEscribirDatosPropios(resource.data.ownerId);
+      allow update: if actualizaSinCambiarDuenio()
+        && puedeEscribirDatosPropios(resource.data.ownerId);
+      allow create: if creaComoDuenio()
+        && puedeEscribirDatosPropios(request.resource.data.ownerId);
     }
 
+    /* ---------------------------- Sucursales ---------------------------- */
+
     match /sucursales/{sucursalId} {
-      allow read, delete: if esDuenio();
-      allow update: if actualizaSinCambiarDuenio();
-      allow create: if creaComoDuenio();
+      allow read: if signedIn() && (
+        resource.data.ownerId == request.auth.uid
+        || resource.data.cuentaUid == request.auth.uid
+        || resource.data.emailInvitado == request.auth.token.email
+        || esSuperadmin()
+      );
+
+      // Solo una madre crea sucursales. El límite por plan se valida en el
+      // servidor al crear (y se reforzará en la fase de add-ons).
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && !esSucursal()
+        && request.resource.data.get('emailInvitado', '') is string
+        && request.resource.data.get('estadoInvitacion', 'pendiente') == 'pendiente'
+        && request.resource.data.get('cuentaUid', null) == null;
+
+      allow update: if signedIn() && (
+        // La madre administra sus sucursales (nunca puede editar datos de la hija).
+        (resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == resource.data.ownerId
+          && !esSucursal()
+          && !esSuperadmin())
+        // La hija acepta su invitación vinculándose a la sucursal.
+        || (emailVerificado()
+          && resource.data.emailInvitado == request.auth.token.email
+          && resource.data.cuentaUid == null
+          && request.resource.data.cuentaUid == request.auth.uid
+          && request.resource.data.estadoInvitacion == 'vinculada'
+          && request.resource.data.ownerId == resource.data.ownerId)
+      );
+
+      allow delete: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && !esSucursal();
+    }
+
+    /* ---------------------- Add-ons y cambios de plan ------------------- */
+
+    // Escrituras solo desde el servidor (webhook / endpoints Admin SDK).
+    match /addons/{addonId} {
+      allow read: if signedIn() && (
+        resource.data.ownerId == request.auth.uid || esSuperadmin()
+      );
+      allow write: if false;
+    }
+
+    match /cambiosProgramados/{uid} {
+      allow read: if signedIn() && (
+        request.auth.uid == uid || esSuperadmin()
+      );
+      allow write: if false;
+    }
+
+    /* --------------------------- Notificaciones ------------------------- */
+
+    match /notificaciones/{notificacionId} {
+      allow read: if signedIn() && (
+        resource.data.ownerId == request.auth.uid || esSuperadmin()
+      );
+      allow write: if false;
+    }
+
+    match /notificacionesSuperadmin/{notificacionId} {
+      allow read: if esSuperadmin();
+      allow write: if false;
+    }
+
+    /* ----------------------------- Contacto ----------------------------- */
+
+    match /contactos/{contactoId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.email is string
+        && request.resource.data.mensaje is string;
+      allow read: if signedIn() && (
+        resource.data.ownerId == request.auth.uid || esSuperadmin()
+      );
+      allow update, delete: if false;
     }
 
     match /usuariosPremiumGratis/{email} {
-      allow read: if request.auth != null;
+      allow read: if signedIn();
     }
   }
 }
