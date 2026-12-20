@@ -65,7 +65,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !bloqueante) onClose();
       }}
@@ -73,7 +73,7 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`w-full ${TAMANOS[size]} max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-app-surface border border-app-border shadow-2xl`}
+        className={`m-auto w-full ${TAMANOS[size]} max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-app-surface border border-app-border shadow-2xl`}
       >
         {(title || icon) && (
           <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-app-border sticky top-0 bg-app-surface/95 backdrop-blur z-10">
