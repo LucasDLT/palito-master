@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -47,6 +48,12 @@ export function Modal({
   footer,
   bloqueante = false,
 }: ModalProps) {
+  const [montado, setMontado] = useState(false);
+
+  useEffect(() => {
+    setMontado(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -61,11 +68,11 @@ export function Modal({
     };
   }, [open, onClose, bloqueante]);
 
-  if (!open) return null;
+  if (!open || !montado) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4"
+      className="fixed inset-0 z-[100] flex overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !bloqueante) onClose();
       }}
@@ -110,7 +117,8 @@ export function Modal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
