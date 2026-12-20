@@ -6,8 +6,7 @@ import { ExternalLink, Mail } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Boton, Modal, Toasts, type ToastItem, type ToastTipo } from "@/components/ui";
 
-const CORREO_DEV =
-  process.env.NEXT_PUBLIC_CONTACTO_DEV_EMAIL || "m.pauladlt@gmail.com";
+const CORREO_DEV = "lucas.sebas.dev@gmail.com";
 
 export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
   const { user } = useAuth();

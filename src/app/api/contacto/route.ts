@@ -11,10 +11,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export async function POST(req: Request) {
   try {
-    const destino =
-      process.env.CONTACTO_DEV_EMAIL ||
-      process.env.NEXT_PUBLIC_CONTACTO_DEV_EMAIL ||
-      "";
+    const destino = process.env.CONTACTO_DEV_EMAIL || "";
     if (!destino || !EMAIL_RE.test(destino)) {
       return NextResponse.json(
         { error: "El formulario de contacto no está configurado en el servidor." },

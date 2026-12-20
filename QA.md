@@ -20,7 +20,6 @@ Ejecutar esta checklist **antes** de desplegar `firestore.rules`.
 - `FIREBASE_CLIENT_EMAIL`
 - `FIREBASE_PRIVATE_KEY`
 - `CONTACTO_DEV_EMAIL`
-- `NEXT_PUBLIC_CONTACTO_DEV_EMAIL` (misma casilla que `CONTACTO_DEV_EMAIL`)
 - `CRON_SECRET`
 
 ### Sandbox (`.env.test.local`, nunca en Vercel)
@@ -35,7 +34,7 @@ Ejecutar esta checklist **antes** de desplegar `firestore.rules`.
 - `APP_URL=https://palito-master.vercel.app`
 - Mercado Pago production sin sufijo `_TEST`.
 - Firebase Admin.
-- `CONTACTO_DEV_EMAIL`, `NEXT_PUBLIC_CONTACTO_DEV_EMAIL`, `CRON_SECRET`.
+- `CONTACTO_DEV_EMAIL`, `CRON_SECRET`.
 - **Ninguna** variable `*_TEST`.
 - **Ninguna** variable de Resend/Brevo ni otro proveedor de email: no se usa dominio verificado.
 
@@ -73,7 +72,7 @@ npm run superadmin:claim -- email@ejemplo.com off
 
 ## 4) Correo y avisos internos (sin proveedor)
 
-1. `CONTACTO_DEV_EMAIL` y `NEXT_PUBLIC_CONTACTO_DEV_EMAIL` apuntan a la casilla del desarrollador.
+1. `CONTACTO_DEV_EMAIL` apunta a la casilla del desarrollador.
 2. Botón global de contacto → completar el formulario → se abre el cliente de email con destinatario, asunto y cuerpo listos.
 3. Confirmar el envío en el cliente de correo: el mensaje debe llegar a `CONTACTO_DEV_EMAIL` con el email del usuario en el cuerpo.
 4. Verificar en Firestore que `contactos/{id}` quedó con `estado: "pendiente_mailto"`, `destino`, `mailto` y `enviado: false`. No existe envío automático.
