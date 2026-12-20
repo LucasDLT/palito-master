@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ExternalLink, Mail, Send } from "lucide-react";
+import { ExternalLink, Mail } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Boton, Modal, Toasts, type ToastItem, type ToastTipo } from "@/components/ui";
 
@@ -17,7 +17,8 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
   const [email, setEmail] = useState("");
   const [asunto, setAsunto] = useState("");
   const [mensaje, setMensaje] = useState("");
-  const [enviando, setEnviando] = useState(false);
+  const [registrando, setRegistrando] = useState(false);
+  const [mailtoListo, setMailtoListo] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const emailEfectivo = email || user?.email || "";
@@ -31,7 +32,7 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
       mensaje || "Escribí tu consulta aquí.",
     ].join("\n");
     return `mailto:${CORREO_DEV}?subject=${encodeURIComponent(
-      asuntoFinal
+      `[PalitoMaster] ${asuntoFinal}`
     )}&body=${encodeURIComponent(cuerpo)}`;
   }, [asunto, mensaje, nombre, emailEfectivo]);
 
@@ -40,41 +41,59 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
     setToasts((prev) => [...prev, { id, mensaje: mensajeToast, tipo }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4500);
+    }, 5000);
   }
 
-  async function enviar() {
+  function abrirModal() {
+    setMailtoListo(null);
+    setAbierto(true);
+  }
+
+  function abrirEmail() {
     if (!nombre.trim() || !emailEfectivo.trim() || !mensaje.trim()) {
       pushToast("Completá nombre, email y mensaje.", "warning");
       return;
     }
-    setEnviando(true);
-    try {
-      const token = user ? await user.getIdToken() : null;
-      const resp = await fetch("/api/contacto", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          nombre: nombre.trim(),
-          email: emailEfectivo.trim(),
-          asunto: asunto.trim(),
-          mensaje: mensaje.trim(),
-        }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data?.error ?? "No se pudo enviar.");
-      pushToast("Mensaje enviado al desarrollador.");
-      setAsunto("");
-      setMensaje("");
-      setAbierto(false);
-    } catch (error: any) {
-      pushToast(error?.message ?? "No se pudo enviar el mensaje.", "error");
-    } finally {
-      setEnviando(false);
-    }
+
+    // Abrir el mailto dentro del gesto del click: los bloqueadores lo permiten.
+    setMailtoListo(mailto);
+    window.location.href = mailto;
+    setRegistrando(true);
+
+    void (async () => {
+      try {
+        const token = user ? await user.getIdToken() : null;
+        const resp = await fetch("/api/contacto", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            nombre: nombre.trim(),
+            email: emailEfectivo.trim(),
+            asunto: asunto.trim(),
+            mensaje: mensaje.trim(),
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error ?? "No se pudo registrar.");
+        pushToast(
+          "Correo abierto. Enviá el mensaje desde tu cliente para que llegue al desarrollador."
+        );
+        setAsunto("");
+        setMensaje("");
+      } catch (error: any) {
+        pushToast(
+          `El correo se abrió, pero no se pudo registrar el mensaje: ${
+            error?.message ?? "error desconocido"
+          }`,
+          "warning"
+        );
+      } finally {
+        setRegistrando(false);
+      }
+    })();
   }
 
   const ocultarFlotante = flotante && pathname === "/";
@@ -84,7 +103,7 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
       {!ocultarFlotante &&
         (flotante ? (
           <button
-            onClick={() => setAbierto(true)}
+            onClick={abrirModal}
             className="fixed bottom-5 right-5 z-30 flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-xs font-bold text-brand-contrast shadow-lg shadow-brand/25 hover:bg-brand-hover transition"
             title="Contactar al desarrollador"
           >
@@ -92,7 +111,7 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
           </button>
         ) : (
           <button
-            onClick={() => setAbierto(true)}
+            onClick={abrirModal}
             className="flex items-center gap-1.5 rounded-2xl border border-app-border bg-app-surface px-2.5 sm:px-3 py-2.5 text-xs font-bold text-app-text hover:bg-app-surface-2 transition"
             title="Contactar al desarrollador"
           >
@@ -105,7 +124,7 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
         open={abierto}
         onClose={() => setAbierto(false)}
         title="Contactar al desarrollador"
-        subtitle="Tu mensaje llega al correo del desarrollador. Si querés, podés abrir tu cliente de email."
+        subtitle="Se abre tu cliente de email con el mensaje listo. Confirmá el envío ahí para que llegue al desarrollador."
         icon={
           <div className="w-10 h-10 rounded-2xl bg-brand-soft flex items-center justify-center">
             <Mail className="w-5 h-5 text-brand-ink" />
@@ -113,17 +132,11 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
         }
         footer={
           <div className="flex flex-wrap justify-end gap-2">
-            <a
-              href={mailto}
-              className="inline-flex items-center gap-2 rounded-lg border border-app-border px-3 py-2 text-xs font-bold text-app-text hover:bg-app-surface-2"
-            >
-              Abrir email <ExternalLink className="w-4 h-4" />
-            </a>
             <Boton variante="secondary" onClick={() => setAbierto(false)}>
               Cancelar
             </Boton>
-            <Boton onClick={() => void enviar()} cargando={enviando}>
-              <Send className="w-4 h-4" /> Enviar
+            <Boton onClick={abrirEmail} cargando={registrando}>
+              <Mail className="w-4 h-4" /> Abrir email al desarrollador
             </Boton>
           </div>
         }
@@ -178,9 +191,19 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
             />
           </div>
           <p className="text-[11px] text-app-muted">
-            El destinatario es <b>{CORREO_DEV}</b>. El botón “Abrir email” usa tu
-            cliente de correo como alternativa.
+            Destinatario: <b>{CORREO_DEV}</b>. Este formulario no envía correos
+            automáticos: tenés que confirmar el envío en tu cliente de email. El
+            mensaje también queda registrado dentro de la app.
           </p>
+          {mailtoListo && (
+            <a
+              href={mailtoListo}
+              className="inline-flex items-center gap-2 rounded-lg border border-brand/40 bg-brand-soft px-3 py-2 text-xs font-bold text-brand-ink hover:bg-brand/15"
+            >
+              Si no se abrió tu correo, hacé clic acá{" "}
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          )}
         </div>
       </Modal>
 

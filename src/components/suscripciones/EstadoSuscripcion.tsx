@@ -3,17 +3,20 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  Bell,
   CheckCircle2,
   Clock,
   Crown,
   Trash2,
   ExternalLink,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSuscripcion } from "@/lib/suscripciones-store";
 import { PRECIOS_PLANES } from "@/lib/suscripciones";
-import { fechaHora } from "@/lib/format";
-import type { PlanSuscripcionMP } from "@/types";
+import { fechaHora, moneda } from "@/lib/format";
+import { obtenerAvisosRenovacion } from "@/lib/notificaciones-firestore";
+import type { AvisoRenovacion, PlanSuscripcionMP } from "@/types";
 import {
   ConfirmDialog,
   Toasts,
@@ -30,6 +33,8 @@ export function EstadoSuscripcion() {
   const [planElegido, setPlanElegido] = useState<PlanSuscripcionMP>("mensual");
   const [cambiandoPlan, setCambiandoPlan] = useState(false);
   const [mensajeCambio, setMensajeCambio] = useState<string | null>(null);
+  const [avisos, setAvisos] = useState<AvisoRenovacion[]>([]);
+  const [accionAviso, setAccionAviso] = useState<"confirmar" | "cancelar" | null>(null);
 
   const pushToast = (mensaje: string, tipo: ToastTipo = "success") => {
     const id = Date.now() + Math.random();
@@ -51,6 +56,28 @@ export function EstadoSuscripcion() {
   useEffect(() => {
     if (activa) setPlanElegido(activa.plan);
   }, [activa?.id, activa?.plan]);
+
+  useEffect(() => {
+    if (!user || !activa) {
+      setAvisos([]);
+      return;
+    }
+    let vivo = true;
+    obtenerAvisosRenovacion(activa.ownerId || user.uid)
+      .then((lista) => {
+        if (vivo) {
+          setAvisos(
+            lista.filter((a) => a.suscripcionId === activa.id).slice(0, 5)
+          );
+        }
+      })
+      .catch(() => {
+        if (vivo) setAvisos([]);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [user, activa?.id, activa?.ownerId]);
 
   useEffect(() => {
     const parametros = new URLSearchParams(window.location.search);
@@ -87,7 +114,7 @@ export function EstadoSuscripcion() {
       if (!resp.ok) throw new Error(data?.error || "No se pudo solicitar el cambio.");
       const texto =
         `Cambio a ${planElegido} solicitado. Se aplica el ${fechaHora(data.fechaAplicacion)}. ` +
-        " Te enviamos un email para confirmarlo o cancelarlo.";
+        " Revisá el aviso en esta pantalla para confirmarlo o cancelarlo.";
       setMensajeCambio(texto);
       pushToast(texto, "success");
       await recargar();
@@ -97,6 +124,64 @@ export function EstadoSuscripcion() {
       pushToast(texto, "error");
     } finally {
       setCambiandoPlan(false);
+    }
+  };
+
+  const confirmarCambioDesdeAviso = async () => {
+    if (!user || !activa) return;
+    setAccionAviso("confirmar");
+    try {
+      const token = await user.getIdToken();
+      const resp = await fetch("/api/suscripciones/cambiar-plan/confirmar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ suscripcionId: activa.id }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error || "No se pudo confirmar.");
+      pushToast("Cambio confirmado. Autorizá el nuevo cobro en Mercado Pago.");
+      if (data.initPoint) window.location.href = String(data.initPoint);
+      await recargar();
+    } catch (e: any) {
+      pushToast(e?.message || "No se pudo confirmar el cambio.", "error");
+    } finally {
+      setAccionAviso(null);
+    }
+  };
+
+  const cancelarCambioDesdeAviso = async () => {
+    if (!user || !activa) return;
+    setAccionAviso("cancelar");
+    try {
+      const token = await user.getIdToken();
+      const resp = await fetch("/api/suscripciones/cambiar-plan/cancelar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ suscripcionId: activa.id }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error || "No se pudo cancelar.");
+      pushToast("Cambio cancelado. Tu plan actual sigue vigente.");
+      setAvisos((prev) =>
+        prev.map((a) => ({
+          ...a,
+          cambioEstado:
+            a.suscripcionId === activa.id
+              ? ("cancelada" as const)
+              : a.cambioEstado,
+        }))
+      );
+      await recargar();
+    } catch (e: any) {
+      pushToast(e?.message || "No se pudo cancelar el cambio.", "error");
+    } finally {
+      setAccionAviso(null);
     }
   };
 
@@ -160,6 +245,79 @@ export function EstadoSuscripcion() {
               </p>
             </div>
           </div>
+
+          {avisos.length > 0 && (
+            <div className="mt-5 rounded-xl border border-app-border bg-app-surface p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <Bell className="w-4 h-4 text-brand-ink" />
+                <p className="text-sm font-bold text-app-text">
+                  Avisos de renovación
+                </p>
+              </div>
+              <div className="space-y-3">
+                {avisos.map((aviso) => {
+                  const estadoCambio =
+                    activa.cambioPlan?.estado ?? aviso.cambioEstado;
+                  const tieneAcciones =
+                    aviso.id === avisos[0].id &&
+                    aviso.cambio &&
+                    (estadoCambio === "pendiente" ||
+                      estadoCambio === "confirmada");
+
+                  return (
+                    <div
+                      key={aviso.id}
+                      className="rounded-lg border border-app-border bg-app-surface-2 px-3 py-2"
+                    >
+                      <p className="text-xs font-bold text-app-text">
+                        {aviso.titulo}
+                      </p>
+                      <p className="mt-1 text-xs text-app-muted">
+                        {aviso.detalle}
+                      </p>
+                      <p className="mt-1 text-[11px] text-app-muted">
+                        {fechaHora(aviso.fechaProximoPago)} ·{" "}
+                        {moneda(aviso.montoFuturo)}
+                        {aviso.cantidadExtras > 0 &&
+                          ` · ${aviso.cantidadExtras} sucursal(es) extra`}
+                      </p>
+                      {tieneAcciones && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {estadoCambio === "pendiente" && (
+                            <button
+                              onClick={() => void confirmarCambioDesdeAviso()}
+                              disabled={accionAviso !== null}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-brand-contrast hover:bg-brand-hover transition disabled:opacity-50"
+                            >
+                              Confirmar cambio
+                            </button>
+                          )}
+                          {estadoCambio === "confirmada" &&
+                            activa.cambioPlan?.preapprovalInitPoint && (
+                              <a
+                                href={activa.cambioPlan.preapprovalInitPoint}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-brand-contrast hover:bg-brand-hover transition"
+                              >
+                                Autorizar cobro en Mercado Pago{" "}
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </a>
+                            )}
+                          <button
+                            onClick={() => void cancelarCambioDesdeAviso()}
+                            disabled={accionAviso !== null}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-app-border px-3 py-1.5 text-xs font-bold text-app-text hover:bg-app-surface transition disabled:opacity-50"
+                          >
+                            Cancelar cambio <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {!activa.esPremiumGratis && (
             <>
               <div className="mt-5 rounded-xl border border-green-200 bg-white/70 p-4 dark:border-green-800 dark:bg-black/20">
@@ -168,8 +326,8 @@ export function EstadoSuscripcion() {
                 </p>
                 <p className="text-xs text-green-700 dark:text-green-300 mb-3">
                   El cambio se aplica al inicio del próximo período. Te avisamos
-                  por email 48 horas antes con el monto exacto y opciones para
-                  confirmar o cancelar.
+                  dentro de la app 48 horas antes con el monto exacto y opciones
+                  para confirmar o cancelar.
                 </p>
                 {activa.cambioPlan &&
                   activa.cambioPlan.estado !== "cancelada" &&
@@ -180,9 +338,9 @@ export function EstadoSuscripcion() {
                         Cambio a {activa.cambioPlan.plan} ({activa.cambioPlan.estado}) para el{" "}
                         {fechaHora(activa.cambioPlan.fechaAplicacion)}.
                         {activa.cambioPlan.estado === "pendiente" &&
-                          " Revisá tu email para confirmarlo."}
+                          " Revisá el aviso de renovación para confirmarlo."}
                         {activa.cambioPlan.estado === "confirmada" &&
-                          " Autorizá el nuevo cobro desde el email para que se aplique."}
+                          " Autorizá el nuevo cobro desde el aviso para que se aplique."}
                       </span>
                     </div>
                   )}

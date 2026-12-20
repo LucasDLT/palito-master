@@ -7,7 +7,7 @@ import {
   MESES_POR_PLAN,
   PRECIOS_PLANES,
 } from "@/lib/mp";
-import { enviarAvisoRenovacion } from "@/lib/correo";
+import { registrarAvisoRenovacion } from "@/lib/avisos-renovacion";
 import { estaVencida } from "@/lib/suscripciones";
 import { LIMITE_POR_PLAN, PRECIO_SUCURSAL_EXTRA } from "@/lib/limites";
 import {
@@ -260,7 +260,7 @@ export async function GET(req: Request) {
             (PRECIOS_PLANES[planFuturo] ?? sus.precio) +
             Math.max(0, extras.length - canceladas) * PRECIO_SUCURSAL_EXTRA;
 
-          const enviado = await enviarAvisoRenovacion({
+          const registrado = await registrarAvisoRenovacion({
             suscripcion: sus,
             montoFuturo,
             cantidadExtras: Math.max(0, extras.length - canceladas),
@@ -269,10 +269,10 @@ export async function GET(req: Request) {
             aviso48hPara: sus.fechaProximoPago,
             aviso48hEn: ahoraISO,
           });
-          if (enviado) avisos += 1;
+          if (registrado) avisos += 1;
         } catch (error) {
           errores += 1;
-          console.error("Error enviando aviso de renovación:", error);
+          console.error("Error registrando aviso de renovación:", error);
         }
       }
     }

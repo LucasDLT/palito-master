@@ -20,9 +20,7 @@ Ejecutar esta checklist **antes** de desplegar `firestore.rules`.
 - `FIREBASE_CLIENT_EMAIL`
 - `FIREBASE_PRIVATE_KEY`
 - `CONTACTO_DEV_EMAIL`
-- `NEXT_PUBLIC_CONTACTO_DEV_EMAIL`
-- `RESEND_API_KEY`
-- `CONTACTO_FROM_EMAIL`
+- `NEXT_PUBLIC_CONTACTO_DEV_EMAIL` (misma casilla que `CONTACTO_DEV_EMAIL`)
 - `CRON_SECRET`
 
 ### Sandbox (`.env.test.local`, nunca en Vercel)
@@ -37,8 +35,9 @@ Ejecutar esta checklist **antes** de desplegar `firestore.rules`.
 - `APP_URL=https://palito-master.vercel.app`
 - Mercado Pago production sin sufijo `_TEST`.
 - Firebase Admin.
-- `CONTACTO_DEV_EMAIL`, `NEXT_PUBLIC_CONTACTO_DEV_EMAIL`, `RESEND_API_KEY`, `CONTACTO_FROM_EMAIL`, `CRON_SECRET`.
+- `CONTACTO_DEV_EMAIL`, `NEXT_PUBLIC_CONTACTO_DEV_EMAIL`, `CRON_SECRET`.
 - **Ninguna** variable `*_TEST`.
+- **Ninguna** variable de Resend/Brevo ni otro proveedor de email: no se usa dominio verificado.
 
 ## 2) Claim de superadmin
 
@@ -72,15 +71,18 @@ npm run superadmin:claim -- email@ejemplo.com off
    - `cambio:{uid}:{suscripcionId}`: preapproval de cambio de plan.
 6. Verificar idempotencia: repetir el mismo webhook no duplica `pagos` ni activa dos veces la sucursal.
 
-## 4) Resend
+## 4) Correo y avisos internos (sin proveedor)
 
-1. Dominio verificado en Resend.
-2. `CONTACTO_FROM_EMAIL` pertenece a ese dominio.
-3. `RESEND_API_KEY` con permiso de envío.
-4. Enviar un mensaje desde el botón global de contacto: debe llegar a `CONTACTO_DEV_EMAIL` con `reply_to` del usuario.
-5. Probar el cron:
+1. `CONTACTO_DEV_EMAIL` y `NEXT_PUBLIC_CONTACTO_DEV_EMAIL` apuntan a la casilla del desarrollador.
+2. Botón global de contacto → completar el formulario → se abre el cliente de email con destinatario, asunto y cuerpo listos.
+3. Confirmar el envío en el cliente de correo: el mensaje debe llegar a `CONTACTO_DEV_EMAIL` con el email del usuario en el cuerpo.
+4. Verificar en Firestore que `contactos/{id}` quedó con `estado: "pendiente_mailto"`, `destino`, `mailto` y `enviado: false`. No existe envío automático.
+5. Si el cliente de correo no se abre, usar el link “Si no se abrió tu correo, hacé clic acá”.
+6. Probar el cron:
    `curl -H "Authorization: Bearer $CRON_SECRET" https://palito-master.vercel.app/api/cron/renovaciones`
-6. Confirmar aviso de renovación 48 h antes solo en la cuenta madre, con monto futuro y links de confirmar/cancelar.
+7. Confirmar que el aviso 48 h antes aparece solo en la cuenta madre, dentro de **Tu suscripción → Avisos de renovación**, con monto futuro, extras y botones de confirmar/cancelar.
+8. Confirmar/cancelar un cambio de plan desde la UI con sesión de la madre; no hace falta abrir ningún email.
+9. Verificar en Firestore `notificaciones/{id}` con `tipo: "renovacion"` y `ownerId` de la madre. El superadmin puede leerlo, pero no responder ni intervenir.
 
 ## 5) Matriz funcional
 

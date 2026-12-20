@@ -191,7 +191,7 @@ export interface Suscripcion {
   enPeriodoPrueba?: boolean;         // true durante las primeras 24hs
   /** Cambio de plan solicitado por la madre; se aplica al próximo vencimiento. */
   cambioPlan?: CambioPlanPendiente | null;
-  /** Marca el ciclo ya avisado por email (evita duplicados). */
+  /** Marca el ciclo ya avisado dentro de la app (evita duplicados). */
   aviso48hPara?: string | null;
   aviso48hEn?: string | null;
   esDemo?: boolean;
@@ -213,6 +213,8 @@ export interface CambioPlanPendiente {
   aplicadoEn?: string | null;
   /** Preapproval nuevo (ya autorizado por la madre) que reemplaza al actual. */
   nuevoPreapprovalId?: string | null;
+  /** Link para volver a autorizar el cobro si se interrumpió el flujo. */
+  preapprovalInitPoint?: string | null;
   preapprovalAutorizada?: boolean;
 }
 
@@ -231,8 +233,34 @@ export interface CambioProgramado {
   aplicadoEn?: string | null;
   canceladoEn?: string | null;
   nuevoPreapprovalId?: string | null;
+  preapprovalInitPoint?: string | null;
   preapprovalAutorizada?: boolean;
   actualizadoEn?: string | null;
+}
+
+/** Aviso de renovación escrito por el cron; se lee desde la cuenta madre. */
+export interface AvisoRenovacion {
+  id: string;
+  ownerId: string;
+  suscripcionId: string;
+  tipo: "renovacion";
+  titulo: string;
+  detalle: string;
+  montoFuturo: number;
+  cantidadExtras: number;
+  planActual: PlanSuscripcionMP;
+  planFuturo: PlanSuscripcionMP;
+  fechaAplicacion: string;
+  fechaProximoPago: string;
+  /** Ciclo al que corresponde el aviso; evita duplicados por renovación. */
+  para: string;
+  cambio: boolean;
+  cambioEstado: CambioPlanEstado | null;
+  leido: boolean;
+  creadoEn: string;
+  /** Links firmados: solo compatibilidad; la UI usa endpoints autenticados. */
+  urlConfirmar?: string | null;
+  urlCancelar?: string | null;
 }
 
 export type EstadoAddon = "pendiente" | "activa" | "cancelada";

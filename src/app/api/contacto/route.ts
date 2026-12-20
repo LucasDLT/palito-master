@@ -1,18 +1,21 @@
 import { NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { verificarToken } from "@/lib/auth-server";
-import {
-  correoConfigurado,
-  enviarCorreo,
-  escaparHtml,
-} from "@/lib/correo";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Formulario global: guarda el mensaje y lo envía al correo del desarrollador. */
+/**
+ * Formulario global: guarda el mensaje y devuelve un `mailto` listo para abrir.
+ * No hay envío automático ni proveedor de email: el usuario confirma el envío
+ * desde su propio cliente de correo.
+ */
 export async function POST(req: Request) {
   try {
-    if (!correoConfigurado() || !process.env.CONTACTO_DEV_EMAIL) {
+    const destino =
+      process.env.CONTACTO_DEV_EMAIL ||
+      process.env.NEXT_PUBLIC_CONTACTO_DEV_EMAIL ||
+      "";
+    if (!destino || !EMAIL_RE.test(destino)) {
       return NextResponse.json(
         { error: "El formulario de contacto no está configurado en el servidor." },
         { status: 503 }
@@ -40,31 +43,20 @@ export async function POST(req: Request) {
     const uid = await verificarToken(req)
       .then((r) => r.uid)
       .catch(() => null);
+
     const ahora = new Date().toISOString();
-    const db = getAdminDb();
-    const ref = db.collection("contactos").doc();
     const asuntoFinal = asunto || "Consulta desde PalitoMaster";
+    const cuerpo = [
+      `Nombre: ${nombre}`,
+      `Email: ${email}`,
+      "",
+      mensaje,
+    ].join("\n");
+    const mailto = `mailto:${destino}?subject=${encodeURIComponent(
+      `[PalitoMaster] ${asuntoFinal}`
+    )}&body=${encodeURIComponent(cuerpo)}`;
 
-    const html = `
-      <div style="font-family:Arial,sans-serif;color:#1f2937;line-height:1.5">
-        <h2>Nuevo mensaje de contacto</h2>
-        <p><b>Nombre:</b> ${escaparHtml(nombre)}</p>
-        <p><b>Email:</b> ${escaparHtml(email)}</p>
-        <p><b>Asunto:</b> ${escaparHtml(asuntoFinal)}</p>
-        <p><b>Mensaje:</b></p>
-        <div style="white-space:pre-wrap;background:#f3f4f6;padding:12px;border-radius:8px">${escaparHtml(
-          mensaje
-        )}</div>
-        <p style="font-size:12px;color:#6b7280">Enviado el ${escaparHtml(ahora)}.</p>
-      </div>`;
-
-    const resultado = await enviarCorreo({
-      to: process.env.CONTACTO_DEV_EMAIL!,
-      subject: `[PalitoMaster] ${asuntoFinal}`,
-      html,
-      replyTo: email,
-    });
-
+    const ref = getAdminDb().collection("contactos").doc();
     await ref.set({
       ownerId: uid,
       nombre,
@@ -72,22 +64,24 @@ export async function POST(req: Request) {
       asunto: asuntoFinal,
       mensaje,
       fecha: ahora,
-      enviado: resultado.enviado,
-      error: resultado.error ?? null,
+      destino,
+      estado: "pendiente_mailto",
+      mailto,
+      enviado: false,
+      error: null,
     });
 
-    if (!resultado.enviado) {
-      return NextResponse.json(
-        { error: "No se pudo enviar el email. Intentá de nuevo o usá mailto." },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({ ok: true, id: ref.id });
+    return NextResponse.json({
+      ok: true,
+      id: ref.id,
+      mailto,
+      destinatario: destino,
+      mensaje: "Correo abierto. Confirmá el envío desde tu cliente de email.",
+    });
   } catch (error: any) {
-    console.error("Error en formulario de contacto:", error);
+    console.error("Error registrando mensaje de contacto:", error);
     return NextResponse.json(
-      { error: error?.message ?? "No se pudo enviar el mensaje." },
+      { error: error?.message ?? "No se pudo registrar el mensaje." },
       { status: 500 }
     );
   }

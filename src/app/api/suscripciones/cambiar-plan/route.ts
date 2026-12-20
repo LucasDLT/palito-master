@@ -45,7 +45,7 @@ export async function POST(req: Request) {
         activa.cambioPlan.estado === "confirmada")
     ) {
       return NextResponse.json(
-        { error: "Ya tenés un cambio pendiente. Confirmalo o cancelalo desde el email." },
+        { error: "Ya tenés un cambio pendiente. Confirmalo o cancelalo desde la app." },
         { status: 409 }
       );
     }
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
       precio,
       fechaAplicacion,
       mensaje:
-        "Te enviamos un email a la cuenta madre para confirmar o cancelar el cambio.",
+        "Revisá el aviso en Tu suscripción para confirmar o cancelar el cambio.",
     });
   } catch (error: any) {
     console.error("Error solicitando cambio de plan:", error);
