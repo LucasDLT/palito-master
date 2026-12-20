@@ -1,13 +1,14 @@
 import { connection, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { verificarToken } from "@/lib/auth-server";
+import { correoConfigurado, enviarCorreoContacto } from "@/lib/correo";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Formulario global: guarda el mensaje y devuelve un `mailto` listo para abrir.
- * No hay envío automático ni proveedor de email: el usuario confirma el envío
- * desde su propio cliente de correo.
+ * Formulario global: envía el mensaje desde el servidor con Gmail API (HTTPS),
+ * sin SMTP, sin dominio verificado y sin abrir el correo del usuario.
+ * El mailto queda solo como respaldo si falla el envío.
  */
 export async function POST(req: Request) {
   await connection();
@@ -57,6 +58,11 @@ export async function POST(req: Request) {
       `[PalitoMaster] ${asuntoFinal}`
     )}&body=${encodeURIComponent(cuerpo)}`;
 
+    const configurado = correoConfigurado();
+    const resultado = configurado
+      ? await enviarCorreoContacto({ nombre, email, asunto: asuntoFinal, mensaje })
+      : { enviado: false, error: "Gmail API no configurada." };
+
     const ref = getAdminDb().collection("contactos").doc();
     await ref.set({
       ownerId: uid,
@@ -66,23 +72,36 @@ export async function POST(req: Request) {
       mensaje,
       fecha: ahora,
       destino,
-      estado: "pendiente_mailto",
+      estado: resultado.enviado
+        ? "enviado"
+        : configurado
+          ? "error_envio"
+          : "pendiente_mailto",
       mailto,
-      enviado: false,
-      error: null,
+      enviado: resultado.enviado,
+      error: resultado.error ?? null,
     });
+
+    if (!resultado.enviado) {
+      return NextResponse.json({
+        ok: true,
+        enviado: false,
+        id: ref.id,
+        mailto,
+        mensaje: "No se pudo enviar desde la app. Podés usar el botón Abrir email.",
+      });
+    }
 
     return NextResponse.json({
       ok: true,
+      enviado: true,
       id: ref.id,
-      mailto,
-      destinatario: destino,
-      mensaje: "Correo abierto. Confirmá el envío desde tu cliente de email.",
+      mensaje: "Mensaje enviado al desarrollador.",
     });
   } catch (error: any) {
-    console.error("Error registrando mensaje de contacto:", error);
+    console.error("Error en formulario de contacto:", error);
     return NextResponse.json(
-      { error: error?.message ?? "No se pudo registrar el mensaje." },
+      { error: error?.message ?? "No se pudo enviar el mensaje." },
       { status: 500 }
     );
   }
