@@ -486,7 +486,7 @@ function IconoToast({ tipo }: { tipo: ToastTipo }) {
 export function Toasts({ toasts }: { toasts: ToastItem[] }) {
   if (toasts.length === 0) return null;
   return (
-    <div className="fixed z-[60] bottom-4 left-1/2 -translate-x-1/2 w-[min(92vw,420px)] space-y-2 pointer-events-none">
+    <div className="fixed z-[120] bottom-4 left-1/2 -translate-x-1/2 w-[min(92vw,420px)] space-y-2 pointer-events-none">
       {toasts.map((t) => (
         <div
           key={t.id}

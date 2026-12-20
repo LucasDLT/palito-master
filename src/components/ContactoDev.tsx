@@ -75,18 +75,28 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
             mensaje: mensaje.trim(),
           }),
         });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error ?? "No se pudo registrar.");
-        pushToast(
-          "Correo abierto. Enviá el mensaje desde tu cliente para que llegue al desarrollador."
-        );
+        const texto = await resp.text();
+        let data: { error?: string } | null = null;
+        try {
+          data = texto ? JSON.parse(texto) : null;
+        } catch {
+          console.error(
+            "El servidor devolvió una respuesta inesperada:",
+            resp.status,
+            texto.slice(0, 400)
+          );
+        }
+        if (!resp.ok) {
+          throw new Error(data?.error ?? "No se pudo guardar el mensaje.");
+        }
+        pushToast("Listo: revisá tu correo y enviá el mensaje.");
         setAsunto("");
         setMensaje("");
       } catch (error: any) {
+        // El detalle técnico queda en consola; al usuario se le da una salida clara.
+        console.error("No se pudo registrar el mensaje de contacto:", error);
         pushToast(
-          `El correo se abrió, pero no se pudo registrar el mensaje: ${
-            error?.message ?? "error desconocido"
-          }`,
+          "No pudimos guardar el mensaje, pero tu correo quedó abierto. Enviá el correo desde ahí.",
           "warning"
         );
       } finally {
@@ -123,7 +133,7 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
         open={abierto}
         onClose={() => setAbierto(false)}
         title="Contactar al desarrollador"
-        subtitle="Se abre tu cliente de email con el mensaje listo. Confirmá el envío ahí para que llegue al desarrollador."
+        subtitle="Se abre tu correo con el mensaje listo. Solo tenés que enviarlo."
         icon={
           <div className="w-10 h-10 rounded-2xl bg-brand-soft flex items-center justify-center">
             <Mail className="w-5 h-5 text-brand-ink" />
@@ -189,10 +199,9 @@ export function ContactoDev({ flotante = false }: { flotante?: boolean }) {
               className="w-full rounded-lg border border-app-border bg-app-surface-2 px-3 py-2 text-app-text focus:ring-2 focus:ring-brand outline-none resize-y"
             />
           </div>
-          <p className="text-[11px] text-app-muted">
-            Destinatario: <b>{CORREO_DEV}</b>. Este formulario no envía correos
-            automáticos: tenés que confirmar el envío en tu cliente de email. El
-            mensaje también queda registrado dentro de la app.
+          <p className="text-sm text-app-muted">
+            Al tocar el botón se abre tu correo con todo preparado. Revisalo y
+            tocá <b>Enviar</b> para que el desarrollador reciba tu mensaje.
           </p>
           {mailtoListo && (
             <a

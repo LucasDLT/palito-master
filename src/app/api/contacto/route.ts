@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { verificarToken } from "@/lib/auth-server";
 
@@ -10,8 +10,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * desde su propio cliente de correo.
  */
 export async function POST(req: Request) {
+  await connection();
   try {
-    const destino = process.env.CONTACTO_DEV_EMAIL || "";
+    const destino =
+      process.env.CONTACTO_DEV_EMAIL ||
+      process.env.NEXT_CONTACTO_DEV_EMAIL ||
+      "";
     if (!destino || !EMAIL_RE.test(destino)) {
       return NextResponse.json(
         { error: "El formulario de contacto no está configurado en el servidor." },
@@ -19,7 +23,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = (await req.json()) as {
+    const body = (await req.json().catch(() => ({}))) as {
       nombre?: string;
       email?: string;
       asunto?: string;
